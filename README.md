@@ -1,5 +1,7 @@
 # India News Lens
 
+**Live page:** https://alden2112.github.io/india-news-lens/
+
 See how different news outlets headline the same Indian political story: who ran it, whether
 the headline makes the government look better or worse, and who owns the outlet. Indian and
 international outlets appear side by side.
@@ -36,12 +38,13 @@ On Windows, also run `set PYTHONUTF8=1` (or `$env:PYTHONUTF8=1` in PowerShell) s
     python build_site.py       # writes public/index.html
 
 That is all it needs: stories are grouped and sorted automatically, with no labels. The page shows who covered
-each story, every outlet's headline and who owns it. It has no lean scores, on purpose.
+each story and every outlet's headline. It has no lean scores, on purpose. Ownership is hidden until a person has
+checked `ownership.json` against its sources; then set `SHOW_OWNERS = True` in `build_site.py`.
 
 To publish it free on GitHub Pages, open **Settings > Pages** and set the source to **GitHub Actions**. Then, under
 **Settings > Secrets and variables > Actions > Variables**, add `PUBLISH_SITE` with the value `true`. The workflow in
-`.github/workflows/site.yml` refreshes the page every three hours. Before launch, fill in
-`REPO_URL` and `CONTACT` at the top of `build_site.py` so readers can report mistakes.
+`.github/workflows/site.yml` refreshes the page every three hours. If you run your own copy,
+change `REPO_URL` and `CONTACT` at the top of `build_site.py` so mistakes are reported to you.
 
 If you run a public news page from India, check the IT Rules 2021 first. They treat a "news aggregator" as a
 publisher with its own duties, unless it isn't run as a systematic business, professional or commercial activity.

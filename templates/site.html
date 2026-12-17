@@ -1,6 +1,6 @@
 {% macro ticks(s) %}<span class="ticks" role="img" aria-label="Seen in {{ s.n }} of {{ outlets|length }} outlets">{% for c in s.cells %}<i class="{{ "on" if c.heads }} {{ "far" if c.outlet.side == "international" }}"></i>{% endfor %}</span>{% endmacro %}
 {% macro side(s, where, name) %}<div><h4>{{ name }}</h4><ul>
-{% for c in s.cells if c.outlet.side == where and c.heads %}<li><p class="who"><b>{{ c.outlet.name }}</b> {{ c.outlet.owner.short }}</p>
+{% for c in s.cells if c.outlet.side == where and c.heads %}<li><p class="who"><b>{{ c.outlet.name }}</b>{% if show_owners %} {{ c.outlet.owner.short }}{% endif %}</p>
 <a href="{{ c.heads[0].url }}" target="_blank" rel="noopener noreferrer">{{ c.heads[0].title }}</a>
 {% if c.heads|length > 1 %}<details class="more"><summary>{{ c.heads|length - 1 }} more from {{ c.outlet.name }}</summary>{% for h in c.heads[1:] %}<a href="{{ h.url }}" target="_blank" rel="noopener noreferrer">{{ h.title }}</a>{% endfor %}</details>{% endif %}</li>
 {% endfor %}</ul>
@@ -11,8 +11,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>India News Lens</title>
-<meta name="claude:search" content="A news page that shows how Indian and international outlets headlined the same story side by side. Filter by topic, search, open a story to compare headlines, see who owns each outlet, and find India stories reported abroad with no close Indian match. Looks like a newsstand of paper cards on a deep plum wall.">
-<meta name="description" content="See how 16 news outlets headline the same Indian story, who covered it, and who owns them.">
+<meta name="claude:search" content="A news page that shows how Indian and international outlets headlined the same story side by side. Filter by topic, search, open a story to compare headlines, and find India stories reported abroad with no close Indian match. Looks like a newsstand of paper cards on a deep plum wall.">
+<meta name="description" content="See how 16 news outlets headline the same Indian story, and who covered it.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
 <style>
@@ -56,12 +56,12 @@ table{font-size:15px}thead{display:none}tr{display:grid;padding:12px 0;border-to
 </style></head><body>
 
 <header class="band wall"><div class="in">
-<nav aria-label="Main"><b>India News Lens</b><a href="#stories">Stories</a>{% if gaps %}<a href="#abroad">Reported abroad</a>{% endif %}<a href="#owners">Who owns them</a><a href="#how">How it works</a></nav>
+<nav aria-label="Main"><b>India News Lens</b><a href="#stories">Stories</a>{% if gaps %}<a href="#abroad">Reported abroad</a>{% endif %}{% if show_owners %}<a href="#owners">Who owns them</a>{% endif %}<a href="#how">How it works</a></nav>
 {% if lead %}<div class="top"><h1>One story, as {{ lead.n }} newsrooms told it</h1>
 <p>The most widely covered India story right now, from the past {{ hours }} hours. Every card is that outlet's own headline. Updated {{ lead and updated }}, India time.<span id="stale"></span></p></div>
-<div class="stand">{% for c in lead.cells %}{% if c.heads %}<a class="{{ "far" if c.outlet.side == "international" }}" href="{{ c.heads[0].url }}" target="_blank" rel="noopener noreferrer"><b>{{ c.outlet.name }}<small>{{ c.outlet.owner.short }}</small></b><span>{{ c.heads[0].title }}</span></a>
-{% else %}<div class="gap"><b>{{ c.outlet.name }}<small>{{ c.outlet.owner.short }}</small></b><span>{{ "Not in the part of its news we can see" if c.outlet.partial else "No headline found" }}</span></div>{% endif %}{% endfor %}</div>
-<p class="hint"><span class="chip"></span>International outlets. The line under each name is who owns or funds it.</p>{% endif %}
+<div class="stand">{% for c in lead.cells %}{% if c.heads %}<a class="{{ "far" if c.outlet.side == "international" }}" href="{{ c.heads[0].url }}" target="_blank" rel="noopener noreferrer"><b>{{ c.outlet.name }}{% if show_owners %}<small>{{ c.outlet.owner.short }}</small>{% endif %}</b><span>{{ c.heads[0].title }}</span></a>
+{% else %}<div class="gap"><b>{{ c.outlet.name }}{% if show_owners %}<small>{{ c.outlet.owner.short }}</small>{% endif %}</b><span>{{ "Not in the part of its news we can see" if c.outlet.partial else "No headline found" }}</span></div>{% endif %}{% endfor %}</div>
+<p class="hint"><span class="chip"></span>International outlets.{% if show_owners %} The line under each name is who owns or funds it.{% endif %}</p>{% endif %}
 </div></header>
 
 <main>
@@ -80,11 +80,11 @@ table{font-size:15px}thead{display:none}tr{display:grid;padding:12px 0;border-to
 <div class="gaps">{% for g in gaps %}<article><p><b>{{ g.row.outlet and (outlets|selectattr("id", "equalto", g.row.outlet)|first).name }}</b>, {{ g.row.published|clock }}</p><h3><a href="{{ g.row.url }}" target="_blank" rel="noopener noreferrer">{{ g.row.title }}</a></h3>
 <p>Closest Indian headline: <a href="{{ g.nearest.url }}" target="_blank" rel="noopener noreferrer">{{ g.nearest.title }}</a> ({{ (outlets|selectattr("id", "equalto", g.nearest.outlet)|first).name }})</p></article>{% endfor %}</div></div></section>{% endif %}
 
-<section class="band" id="owners"><div class="in"><h2>Who owns these outlets</h2><p>Ownership is background. It doesn't change how any story is shown or sorted.</p>
+{% if show_owners %}<section class="band" id="owners"><div class="in"><h2>Who owns these outlets</h2><p>Ownership is background. It doesn't change how any story is shown or sorted.</p>
 <table><thead><tr><th scope="col">Outlet</th><th scope="col">Owner or controller</th><th scope="col">Other interests</th><th scope="col">Sources</th></tr></thead><tbody>
-{% for o in outlets %}<tr><td>{{ o.name }}</td><td>{{ o.owner.controlled_by or "Not established from public sources. Run by " ~ o.owner.owner_company ~ "." }}</td><td>{{ o.owner.other_interests or "" }}</td><td>{% for u in o.owner.sources[:3] %}<a href="{{ u }}" target="_blank" rel="noopener noreferrer">Source {{ loop.index }}</a>{{ ", " if not loop.last }}{% endfor %} <span class="soft">({{ o.owner.as_of }})</span></td></tr>{% endfor %}</tbody></table></div></section>
+{% for o in outlets %}<tr><td>{{ o.name }}</td><td>{{ o.owner.controlled_by or "Not established from public sources. Run by " ~ o.owner.owner_company ~ "." }}</td><td>{{ o.owner.other_interests or "" }}</td><td>{% for u in o.owner.sources[:3] %}<a href="{{ u }}" target="_blank" rel="noopener noreferrer">Source {{ loop.index }}</a>{{ ", " if not loop.last }}{% endfor %} <span class="soft">({{ o.owner.as_of }})</span></td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
 
-<section class="band" id="how" style="padding-top:0"><div class="in"><h2>How it works</h2><div class="how">
+<section class="band" id="how"{% if show_owners %} style="padding-top:0"{% endif %}><div class="in"><h2>How it works</h2><div class="how">
 <div><h3>Where headlines come from</h3><p>Public feeds and news listings of {{ n_india }} Indian and {{ n_abroad }} international outlets. This page read {{ "{:,}".format(n_read) }} headlines. We skip sites that don't allow it, which is why some well-known names are missing.</p></div>
 <div><h3>How stories are matched</h3><p>A program groups headlines with similar meaning. It sometimes splits one story in two or joins two that are only related. Sport, film and horoscopes are left out.</p></div>
 <div><h3>What "no headline found" means</h3><p>It wasn't in the listings we could read in this period. The outlet may have covered it earlier, later, or in words we didn't match. We only see part of what {{ outlets|selectattr("partial")|map(attribute="name")|join(" and ") }} publish.</p></div>

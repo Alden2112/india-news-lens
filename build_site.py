@@ -18,8 +18,9 @@ from collect import ROOT, load
 from make_batch import blind
 from match import DIGEST
 
-REPO_URL = ""       # shown as "See the code" when filled in
-CONTACT = ""        # an email or form link for corrections; fill in before launch
+REPO_URL = "https://github.com/Alden2112/india-news-lens"
+CONTACT = REPO_URL + "/issues/new"     # where readers report mistakes
+SHOW_OWNERS = False                    # set to True once a person has checked ownership.json against its sources
 
 HOURS = 36          # how far back the page looks
 MIN_OUTLETS = 3     # a story needs this many outlets to be listed
@@ -146,7 +147,7 @@ def build():
             "topics": [t for t in SECTIONS if t and any(s["topic"] == t for s in stories)],
             "read": Counter(r["outlet"] for r in rows), "n_read": len(rows), "hours": HOURS,
             "n_india": len(outlets) - len(foreign), "n_abroad": len(foreign),
-            "updated": clock(updated), "updated_iso": updated, "repo": REPO_URL, "contact": CONTACT}
+            "updated": clock(updated), "updated_iso": updated, "repo": REPO_URL, "contact": CONTACT, "show_owners": SHOW_OWNERS}
 
 
 def main():
