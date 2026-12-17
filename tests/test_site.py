@@ -4,7 +4,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from build_site import attach_foreign, clock, only_abroad, topic
+import build_site
+from build_site import attach_foreign, clock, only_abroad, topic, unreadable
 
 FOREIGN = {"bbc"}
 
@@ -47,3 +48,11 @@ def test_only_abroad_lists_unmatched_india_headlines_with_the_nearest():
 
 def test_clock_shows_india_time():
     assert clock("2026-12-17T18:45:00+00:00") == "18 Dec, 12:15 am"
+
+
+def test_outlets_that_refused_are_not_treated_as_having_skipped_the_news(tmp_path, monkeypatch):
+    monkeypatch.setattr(build_site, "ROOT", tmp_path)
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "status.json").write_text('{"toi": 50, "news18": 0, "ht": 10}')
+    old_news18 = row("news18", "Saved from an earlier run")
+    assert unreadable({"toi": {}, "news18": {}, "ht": {}}, [row("toi", "a"), old_news18]) == {"news18", "ht"}

@@ -100,6 +100,14 @@ def only_abroad(rows, vecs, foreign):
     return sorted(out, key=lambda x: x["row"]["published"], reverse=True)
 
 
+def unreadable(outlets, rows):
+    """Outlets that gave us nothing this time. Saying they ran no headline would be unfair, so the page names them instead."""
+    path = ROOT / "data" / "status.json"
+    status = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    seen = {r["outlet"] for r in rows}
+    return {oid for oid in outlets if status.get(oid) == 0 or oid not in seen}
+
+
 def when(stamp):
     return datetime.fromisoformat(stamp).astimezone(IST)
 
@@ -116,7 +124,11 @@ def build():
         o["id"], o["owner"], o["partial"] = oid, owners[oid], o.get("partial", False)
     foreign = {oid for oid, o in outlets.items() if o["side"] == "international"}
     usable = lambda rs: [{**r, "title": blind(r["title"])} for r in rs if not DIGEST.search(r["title"])]
-    rows = usable(window(store, HOURS))
+    recent = window(store, HOURS)
+    down = unreadable(outlets, recent)
+    for oid, o in outlets.items():
+        o["down"] = oid in down
+    rows = usable(r for r in recent if r["outlet"] not in down)
     vecs = embed(rows)
     groups = group(rows, vecs)
     attach_foreign(groups, rows, vecs, foreign)
@@ -140,13 +152,14 @@ def build():
     stories = stories[:MAX_STORIES]
     lead = next((s for s in stories if s["topic"] in ("India", "Business")), stories[0] if stories else None)
 
-    wide = usable(window(store))                                      # look back further before saying nothing was found
+    wide = usable(r for r in window(store) if r["outlet"] not in down)                                      # look back further before saying nothing was found
     gaps = only_abroad(wide, embed(wide), foreign)
     updated = max(r["fetched"] for r in store.values())
     return {"outlets": list(outlets.values()), "stories": stories, "lead": lead, "gaps": gaps,
             "topics": [t for t in SECTIONS if t and any(s["topic"] == t for s in stories)],
             "read": Counter(r["outlet"] for r in rows), "n_read": len(rows), "hours": HOURS,
-            "n_india": len(outlets) - len(foreign), "n_abroad": len(foreign),
+            "n_india": len(set(outlets) - foreign - down), "n_abroad": len(foreign - down), "n_up": len(outlets) - len(down),
+            "down": [outlets[o]["name"] for o in outlets if o in down],
             "updated": clock(updated), "updated_iso": updated, "repo": REPO_URL, "contact": CONTACT, "show_owners": SHOW_OWNERS}
 
 

@@ -126,10 +126,11 @@ def load():
 
 def main():
     outlets = json.loads((ROOT / "outlets.json").read_text(encoding="utf-8"))
-    store = load()
+    store, status = load(), {}
     with ThreadPoolExecutor(8) as pool:
         for oid, rows, problems in pool.map(lambda item: collect(*item), outlets.items()):
             new = sum(i not in store for i in rows)
+            status[oid] = len(rows)
             for i, row in rows.items():
                 store[i] = merge(store.get(i), row)
             with_summary = sum(bool(r["summary"]) for r in rows.values())
@@ -141,6 +142,7 @@ def main():
         store = {i: r for i, r in store.items() if (r["published"] or r["fetched"]) >= cutoff}
     ARTICLES.parent.mkdir(exist_ok=True)
     (ROOT / "out").mkdir(exist_ok=True)
+    (ROOT / "data" / "status.json").write_text(json.dumps(status), encoding="utf-8")    # 0 means the outlet refused or failed
     with ARTICLES.open("w", encoding="utf-8") as f:
         for r in store.values():
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
