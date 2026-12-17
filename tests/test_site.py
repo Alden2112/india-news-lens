@@ -5,7 +5,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 import build_site
-from build_site import attach_foreign, clock, only_abroad, topic, unreadable
+from build_site import attach_foreign, clock, headers, only_abroad, topic, unreadable
 
 FOREIGN = {"bbc"}
 
@@ -56,3 +56,9 @@ def test_outlets_that_refused_are_not_treated_as_having_skipped_the_news(tmp_pat
     (tmp_path / "data" / "status.json").write_text('{"toi": 50, "news18": 0, "ht": 10}')
     old_news18 = row("news18", "Saved from an earlier run")
     assert unreadable({"toi": {}, "news18": {}, "ht": {}}, [row("toi", "a"), old_news18]) == {"news18", "ht"}
+
+
+def test_headers_allow_only_the_pages_own_script():
+    text = headers("<p>x</p><script>let a=1</script>")
+    assert "script-src 'sha256-" in text and "script-src 'unsafe-inline'" not in text
+    assert headers("<script>let a=1</script>") != headers("<script>let a=2</script>")

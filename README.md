@@ -41,9 +41,12 @@ That is all it needs: stories are grouped and sorted automatically, with no labe
 each story and every outlet's headline. It has no lean scores, on purpose. Ownership is hidden until a person has
 checked `ownership.json` against its sources; then set `SHOW_OWNERS = True` in `build_site.py`.
 
-To publish it free on GitHub Pages, open **Settings > Pages** and set the source to **GitHub Actions**. Then, under
-**Settings > Secrets and variables > Actions > Variables**, add `PUBLISH_SITE` with the value `true`. The workflow in
-`.github/workflows/site.yml` refreshes the page every three hours. If you run your own copy,
+The workflow in `.github/workflows/site.yml` refreshes the page every three hours and can publish it free in two places.
+The settings it needs are listed at the top of that file:
+
+- **GitHub Pages:** set **Settings > Pages > Source** to **GitHub Actions**, then add the variable `PUBLISH_SITE` = `true`.
+- **Cloudflare Pages, for your own domain:** add the two Cloudflare secrets, then the variables `PUBLISH_SITE` = `true` and
+  `HOST` = `cloudflare`. If you run your own copy,
 change `REPO_URL` and `CONTACT` at the top of `build_site.py` so mistakes are reported to you.
 
 If you run a public news page from India, check the IT Rules 2021 first. They treat a "news aggregator" as a

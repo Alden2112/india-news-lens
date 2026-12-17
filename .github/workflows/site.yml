@@ -1,7 +1,10 @@
-# Collects headlines every three hours and publishes the page to GitHub Pages.
-# Off until you turn it on, in two steps:
-#   1. Settings > Pages > Source: GitHub Actions
-#   2. Settings > Secrets and variables > Actions > Variables: add PUBLISH_SITE with the value true
+# Collects headlines every three hours, rebuilds the page and publishes it.
+#
+# Settings > Secrets and variables > Actions:
+#   variable PUBLISH_SITE = true         turns publishing on
+#   variable HOST = cloudflare           publishes to Cloudflare Pages; leave it out for GitHub Pages
+#   secret CLOUDFLARE_API_TOKEN          needs only Account > Cloudflare Pages > Edit
+#   secret CLOUDFLARE_ACCOUNT_ID
 name: Update the page
 on:
   schedule:
@@ -19,8 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      name: ${{ vars.HOST == 'cloudflare' && 'cloudflare' || 'github-pages' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,8 +39,21 @@ jobs:
           restore-keys: headlines-
       - run: python collect.py --keep-days 5
       - run: python build_site.py
-      - uses: actions/upload-pages-artifact@v3
+
+      - name: Publish to Cloudflare Pages
+        if: vars.HOST == 'cloudflare'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: india-news-lens
+        run: |
+          npx --yes wrangler@4 pages project list > projects.txt
+          grep -qw "$PROJECT" projects.txt || npx --yes wrangler@4 pages project create "$PROJECT" --production-branch=main
+          npx --yes wrangler@4 pages deploy public --project-name="$PROJECT" --branch=main --commit-dirty=true
+
+      - if: vars.HOST != 'cloudflare'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: public
-      - id: deploy
+      - if: vars.HOST != 'cloudflare'
         uses: actions/deploy-pages@v4

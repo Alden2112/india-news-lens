@@ -3,6 +3,8 @@
 It shows who covered each story and how they headlined it. It does not show lean scores:
 those stay off the public page until agreement.py gives a pass.
 """
+import base64
+import hashlib
 import json
 import re
 from collections import Counter
@@ -163,13 +165,24 @@ def build():
             "updated": clock(updated), "updated_iso": updated, "repo": REPO_URL, "contact": CONTACT, "show_owners": SHOW_OWNERS}
 
 
+def headers(html):
+    """Cloudflare Pages reads these from public/_headers. Only the page's own script may run, so nothing in a headline or link can."""
+    hashes = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'" for s in re.findall(r"<script>(.*?)</script>", html, re.S))
+    policy = (f"default-src 'none'; script-src {hashes}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+              "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+    return (f"/*\n  Content-Security-Policy: {policy}\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n"
+            "  Permissions-Policy: camera=(), microphone=(), geolocation=()\n")
+
+
 def main():
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=True, trim_blocks=True, lstrip_blocks=True)
     env.filters["clock"] = clock
     data = build()
     out = ROOT / "public"
     out.mkdir(exist_ok=True)
-    (out / "index.html").write_text(env.get_template("site.html").render(**data), encoding="utf-8")
+    html = env.get_template("site.html").render(**data)
+    (out / "index.html").write_text(html, encoding="utf-8", newline="\n")      # fixed line endings, so the script matches its hash
+    (out / "_headers").write_text(headers(html), encoding="utf-8", newline="\n")
     print(f"public/index.html: {len(data['stories'])} stories from {data['n_read']} headlines, {len(data['gaps'])} reported only abroad")
     return data
 

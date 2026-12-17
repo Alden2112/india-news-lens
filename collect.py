@@ -101,7 +101,7 @@ def collect(oid, outlet):
         try:
             for link, title, summary, when in read(url, robots):
                 title = clean(title, 60)
-                if link and title:
+                if link and title and link.startswith(("https://", "http://")):     # never pass on a javascript: link
                     row = {"id": key(link), "outlet": oid, "title": title, "summary": summary,
                            "url": link.split("?")[0], "published": to_utc(when), "fetched": now}
                     rows[row["id"]] = merge(rows.get(row["id"]), row)
