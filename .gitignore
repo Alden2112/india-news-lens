@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+
+# keys
+.env
+
+# collected headlines and generated pages belong to whoever runs the tool
+data/
+out/
+public/
+
+# labellers' files hold initials and political leaning: never publish them
+labels/*
+!labels/.gitkeep

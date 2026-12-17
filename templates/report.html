@@ -1,0 +1,91 @@
+{% set mark = {"critical": "▼", "neutral": "●", "favourable": "▲", "unsure": "?"} %}
+{% set word = {"critical": "Critical", "neutral": "Neutral", "favourable": "Favourable", "unsure": "Labellers disagreed"} %}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>India News Lens: private test</title>
+<style>
+:root{color-scheme:light;--page:#f6f6f4;--surface:#fff;--ink:#191919;--soft:#5d5d5d;--line:#dededa;--link:#1b64be;
+--critical:#ec4647;--favourable:#257de0;--neutral:#c9c9c5;--mark:#fff;--mark-n:#191919}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#101010;--surface:#191919;--ink:#efefef;--soft:#a6a6a6;--line:#363636;--link:#84b9f3;
+--critical:#eb6263;--favourable:#338ced;--neutral:#5a5a58;--mark:#191919;--mark-n:#efefef}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:32px 20px 80px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25;text-wrap:balance;margin:0}
+h1{font-size:2rem}h2{font-size:1.45rem;margin:48px 0 8px}h3{font-size:1.15rem}
+p{margin:8px 0;max-width:72ch}.soft{color:var(--soft)}a{color:var(--link)}:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;margin:16px 0;font-size:.92rem;align-items:center}.key span{display:inline-flex;gap:7px;align-items:center}
+.m{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:4px;font-size:11px;line-height:1;flex:none;background:var(--neutral);color:var(--mark-n)}
+.m.critical{background:var(--critical);color:var(--mark)}.m.favourable{background:var(--favourable);color:var(--mark)}
+.m.neutral{font-size:8px}.m.unsure{background:none;border:1px solid var(--soft);color:var(--soft)}
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+.grid th,.grid td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:center}
+.grid thead th{vertical-align:bottom;font-weight:500;height:124px;padding:8px 0}.grid thead th>span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.grid th[scope=row]{text-align:left;font-weight:500;min-width:250px;padding:7px 12px;position:sticky;left:0;background:var(--surface)}
+.grid th[scope=row] a{color:inherit;text-decoration:none}.grid th[scope=row] a:hover{text-decoration:underline}
+.grid .group th{text-align:left;font-weight:600;padding:12px;color:var(--soft);height:auto}
+.grid .first-abroad{border-left:2px solid var(--line)}.none{color:var(--soft);font-size:.8rem}
+.bars{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.bar{display:grid;grid-template-columns:150px 1fr 96px;gap:12px;align-items:center;padding:6px 0;font-size:.93rem}
+.stack{display:flex;gap:2px;height:18px}.stack i{display:block;min-width:3px}.stack i:first-child{border-radius:4px 0 0 4px}.stack i:last-child{border-radius:0 4px 4px 0}
+.stack .critical{background:var(--critical)}.stack .neutral{background:var(--neutral)}.stack .favourable{background:var(--favourable)}.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+.story{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0}
+.story>p{margin:4px 0 12px}.sides{display:grid;grid-template-columns:2fr 1fr;gap:28px}.sides h4{margin:0 0 4px;font-size:.95rem}
+.heads{list-style:none;margin:0;padding:0}.heads li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.heads a{color:inherit;text-decoration:none}.heads a:hover{text-decoration:underline}.heads small{display:block;color:var(--soft)}
+summary{cursor:pointer;padding:6px 0;color:var(--link)}
+.own td,.own th{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}.own thead th{color:var(--soft);font-weight:600}.own td{min-width:150px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:760px){.sides{grid-template-columns:1fr;gap:16px}.bar{grid-template-columns:104px 1fr 60px;gap:8px}.grid th[scope=row]{min-width:170px;font-size:.85rem}h1{font-size:1.6rem}}
+</style></head><body><main>
+
+<h1>Same story, different headlines</h1>
+<p>{{ stories|length }} political stories from {{ start }} to {{ end }}, across {{ outlets|length }} news outlets. See who ran each story, whether their headlines made the government look better or worse, and who owns them.</p>
+<p class="soft">Private test. Leanings were labelled by AI and haven't been checked by people yet. A critical headline can be accurate, and a favourable one can be deserved.</p>
+
+<h2>Who ran what</h2>
+<div class="key" aria-label="Key">
+<span><i class="m critical" aria-hidden="true">▼</i>Headlines critical of the government</span><span><i class="m neutral" aria-hidden="true">●</i>Neutral or mixed</span>
+<span><i class="m favourable" aria-hidden="true">▲</i>Favourable</span><span><i class="m unsure" aria-hidden="true">?</i>AI labellers disagreed</span>
+<span><span class="none">–</span>Not seen</span><span><span class="none">n/a</span>Not seen, but we only had part of this outlet's output</span></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Stories by outlet"><table class="grid">
+<thead><tr><th scope="col"><span class="sr">Story</span></th>{% for o in outlets %}<th scope="col" {% if o.id == "bbc" %}class="first-abroad"{% endif %}><span>{{ o.name }}</span></th>{% endfor %}</tr></thead>
+{% for gid, gname in groups %}<tbody><tr class="group"><th colspan="{{ outlets|length + 1 }}" scope="rowgroup">{{ gname }}</th></tr>
+{% for s in stories if s.group == gid %}<tr><th scope="row"><a href="#{{ s.id }}">{{ s.title }}</a></th>
+{% for c in s.cells %}<td {% if c.outlet.id == "bbc" %}class="first-abroad"{% endif %} title="{{ c.outlet.name }}: {% if c.total %}{{ c.total }} headline{{ "s" if c.total != 1 }}, {{ word[c.lean]|lower }}{% else %}not seen{% endif %}">
+{% if c.total %}<i class="m {{ c.lean }}" aria-hidden="true">{{ mark[c.lean] }}</i><span class="sr">{{ word[c.lean] }}</span>{% elif c.outlet.partial %}<span class="none">n/a</span>{% else %}<span class="none">–</span>{% endif %}</td>{% endfor %}</tr>
+{% endfor %}</tbody>{% endfor %}</table></div>
+<p class="soft">"Not seen" means the headline wasn't in the outlet's public listings during these 48 hours. The outlet may have covered it earlier, later, or under a headline we missed.</p>
+
+<h2>How headlines treated BJP-led governments</h2>
+<p>Share of each outlet's sampled headlines, across the {{ stories|selectattr("group", "equalto", "bjp")|list|length }} stories about the Centre or BJP-run states. Outlets are in the same order as above, not ranked: with so few headlines each, small differences mean nothing.</p>
+<div class="bars"><div class="key" style="margin-top:0"><span><i class="m critical" aria-hidden="true">▼</i>Critical</span><span><i class="m neutral" aria-hidden="true">●</i>Neutral</span><span><i class="m favourable" aria-hidden="true">▲</i>Favourable</span></div>
+{% for b in bars.bjp %}<div class="bar"><span>{{ b.outlet.name }}</span>
+{% if b.n >= min_n %}<div class="stack" role="img" aria-label="{{ b.counts.critical }} critical, {{ b.counts.neutral }} neutral, {{ b.counts.favourable }} favourable" title="{{ b.counts.critical }} critical, {{ b.counts.neutral }} neutral, {{ b.counts.favourable }} favourable">
+{% for k in ("critical", "neutral", "favourable") if b.counts[k] %}<i class="{{ k }}" style="width:{{ "%.2f"|format(b.pct[k]) }}%"></i>{% endfor %}</div><span class="num">{{ b.n }} headlines</span>
+{% else %}<span class="soft">Too few headlines to show</span><span class="num">{{ b.n }}</span>{% endif %}</div>{% endfor %}
+<details><summary>Show the numbers</summary><div style="overflow-x:auto"><table class="own"><thead><tr><th scope="col">Outlet</th><th scope="col">Critical</th><th scope="col">Neutral</th><th scope="col">Favourable</th><th scope="col">Labellers disagreed</th></tr></thead><tbody>
+{% for b in bars.bjp %}<tr><td>{{ b.outlet.name }}</td><td>{{ b.counts.critical }}</td><td>{{ b.counts.neutral }}</td><td>{{ b.counts.favourable }}</td><td>{{ b.unsure }}</td></tr>{% endfor %}</tbody></table></div></details></div>
+
+<h2>Read the headlines side by side</h2>
+<p>Up to three headlines per outlet, picked at random when there were more. Each links to the original.</p>
+{% macro heads(cells) %}<ul class="heads">{% for c in cells %}{% for h in c.heads %}<li><i class="m {{ h.stance }}" aria-hidden="true">{{ mark[h.stance] }}</i><span><a href="{{ h.url }}" rel="noopener noreferrer" target="_blank">{{ h.title }}</a>
+<small>{{ c.outlet.name }}, {{ word[h.stance]|lower }}{% if h.voice == "quoted" %}, quoting someone{% endif %}</small></span></li>{% endfor %}{% endfor %}</ul>{% endmacro %}
+{% for s in stories %}<section class="story" id="{{ s.id }}"><h3>{{ s.title }}</h3>
+<p class="soft">Government judged: {{ s.target }}. Seen in {{ s.india|length }} of 12 Indian and {{ s.abroad|length }} of 4 international outlets.</p>
+<div class="sides"><div><h4>Indian outlets</h4>{% if s.india %}{{ heads(s.india[:5]) }}{% if s.india|length > 5 %}<details><summary>Show {{ s.india|length - 5 }} more outlets</summary>{{ heads(s.india[5:]) }}</details>{% endif %}{% else %}<p class="soft">Not seen in any of the 12.</p>{% endif %}</div>
+<div><h4>International outlets</h4>{% if s.abroad %}{{ heads(s.abroad) }}{% else %}<p class="soft">Not seen in any of the 4.</p>{% endif %}</div></div></section>{% endfor %}
+
+<h2>Who owns these outlets</h2>
+<p>Ownership is here as background. It isn't used to decide how a headline leans.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Ownership"><table class="own"><thead><tr><th scope="col">Outlet</th><th scope="col">Owner or controller</th><th scope="col">Other interests</th><th scope="col">Central government print ads*</th><th scope="col">Sources</th></tr></thead><tbody>
+{% for o in outlets %}<tr><td><b>{{ o.name }}</b></td><td>{{ o.owner.controlled_by or "Not established from public sources. Operated by " ~ o.owner.owner_company ~ "." }}{% if o.owner.political_link %}<br><span class="soft">{{ o.owner.political_link }}</span>{% endif %}</td>
+<td>{{ o.owner.other_interests or "None found" }}</td><td>{{ "₹%.2f crore"|format(o.ads) if o.ads else "No figure found" }}</td>
+<td>{% for u in o.owner.sources[:3] %}<a href="{{ u }}" rel="noopener noreferrer" target="_blank">{{ loop.index }}</a> {% endfor %}<br><span class="soft">as of {{ o.owner.as_of }}, {{ o.owner.confidence }} confidence</span></td></tr>{% endfor %}</tbody></table></div>
+<p class="soft">*Five-year total, {{ ads_period }}. <a href="{{ ads_source }}" rel="noopener noreferrer" target="_blank">Source: Newslaundry</a>. It covers newspapers only.</p>
+
+<h2>How this was made, and its limits</h2>
+<p>Stories are the most widely carried ones where a government's own conduct was at issue, plus two led by international outlets. Two AI labellers judged {{ n_heads }} headlines separately without seeing the outlet's name. They disagreed on {{ n_unsure }}, which are marked "?" and left out of the counts.</p>
+<p>Only headlines were judged, so an article's text may lean differently. English only. 48 hours is a snapshot, not an outlet's record. Articles from Indian Express, The Wire, Newslaundry, Swarajya, Zee News, The Guardian, The New York Times and France 24 aren't included because their sites don't allow or support this kind of access.</p>
+</main></body></html>

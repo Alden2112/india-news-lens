@@ -1,0 +1,104 @@
+{% macro ticks(s) %}<span class="ticks" role="img" aria-label="Seen in {{ s.n }} of {{ outlets|length }} outlets">{% for c in s.cells %}<i class="{{ "on" if c.heads }} {{ "far" if c.outlet.side == "international" }}"></i>{% endfor %}</span>{% endmacro %}
+{% macro side(s, where, name) %}<div><h4>{{ name }}</h4><ul>
+{% for c in s.cells if c.outlet.side == where and c.heads %}<li><p class="who"><b>{{ c.outlet.name }}</b> {{ c.outlet.owner.short }}</p>
+<a href="{{ c.heads[0].url }}" target="_blank" rel="noopener noreferrer">{{ c.heads[0].title }}</a>
+{% if c.heads|length > 1 %}<details class="more"><summary>{{ c.heads|length - 1 }} more from {{ c.outlet.name }}</summary>{% for h in c.heads[1:] %}<a href="{{ h.url }}" target="_blank" rel="noopener noreferrer">{{ h.title }}</a>{% endfor %}</details>{% endif %}</li>
+{% endfor %}</ul>
+{% set missing = s.cells|selectattr("outlet.side", "equalto", where)|rejectattr("heads")|map(attribute="outlet")|list %}
+{% set gone = missing|rejectattr("partial")|map(attribute="name")|list %}{% set unsure = missing|selectattr("partial")|map(attribute="name")|list %}
+{% if gone %}<p class="none">No headline found: {{ gone|join(", ") }}</p>{% endif %}
+{% if unsure %}<p class="none">Can't tell: {{ unsure|join(", ") }}. We only see part of what {{ "it publishes" if unsure|length == 1 else "they publish" }}.</p>{% endif %}</div>{% endmacro %}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>India News Lens</title>
+<meta name="claude:search" content="A news page that shows how Indian and international outlets headlined the same story side by side. Filter by topic, search, open a story to compare headlines, see who owns each outlet, and find India stories reported abroad with no close Indian match. Looks like a newsstand of paper cards on a deep plum wall.">
+<meta name="description" content="See how 16 news outlets headline the same Indian story, who covered it, and who owns them.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170b19);--ink:light-dark(#1d0f20,#f5edf6);--soft:light-dark(#65566a,#b9a8bd);--line:light-dark(#e4dbe6,#3c2740);
+--wall:light-dark(#35123a,#260d2a);--paper:light-dark(#fff,#f7f1f8);--pink:light-dark(#ffe0ec,#4a1634);--slip:#ffd3e4;--hot:light-dark(#c4005f,#ff6fae);--print:#1d0f20}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin","Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,p,ul{margin:0}h1,h2,h3{font-weight:800;line-height:1.1;text-wrap:balance;letter-spacing:-.01em}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:3px}p a{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px;border-radius:3px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.wall{background:var(--wall);color:#fff;padding-top:18px}.wall :focus-visible{outline-color:#ff9cc6}
+nav{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;margin-bottom:clamp(24px,3.4vw,44px)}nav b{font-size:20px;font-weight:800;margin-right:auto}nav a{padding:10px 0}
+.top{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px 48px;align-items:end;margin-bottom:26px}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05}.top p{color:#e2d2e5;max-width:46ch}
+.stand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stand>*{background:var(--paper);color:var(--print);padding:13px 14px 15px;border-radius:3px;min-height:118px;display:flex;flex-direction:column;gap:7px}
+.stand b{font-weight:800;font-size:15px;line-height:1.2}.stand small{display:block;font-size:13px;font-weight:400;color:#65566a}.stand span{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.stand .far{background:var(--slip)}.stand .gap{background:none;border:1.5px dashed #8a6490;color:#d9c5dd}.stand .gap small,.stand .gap span{color:#c3aac8;font-weight:400}
+.hint{margin-top:14px;color:#e2d2e5;font-size:15px}.chip{display:inline-block;width:13px;height:13px;border-radius:2px;background:var(--slip);vertical-align:-1px;margin-right:6px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 8px}
+button,input{font:inherit;color:inherit;min-height:44px;border:1.5px solid var(--line);background:none;border-radius:22px;padding:0 18px}button{cursor:pointer}button:hover{border-color:var(--hot)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}input{flex:1 1 220px;border-radius:6px;max-width:360px}input::placeholder{color:var(--soft);opacity:1}
+.soft,.none{color:var(--soft)}.none{font-size:15px;margin-top:14px}
+.story{border-top:1.5px solid var(--line)}.story>summary{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:8px 40px;padding:18px 0;cursor:pointer;list-style:none;align-items:center}
+.story>summary::-webkit-details-marker{display:none}.story h3{font-size:clamp(18px,1.9vw,22px);line-height:1.25;overflow-wrap:anywhere}.story>summary:hover h3{color:var(--hot)}
+.story .by{color:var(--soft);font-size:15px;margin-top:5px}.seen{font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}.seen u{text-decoration:none;color:var(--hot)}
+.ticks{display:flex;gap:3px}.ticks i{flex:1;height:16px;border-radius:2px;border:1.5px solid var(--line)}.ticks .on{background:var(--ink);border-color:var(--ink)}.ticks .far.on{background:var(--hot);border-color:var(--hot)}.ticks i:not(.far)+.far{margin-left:7px}
+.both{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px 48px;padding:6px 0 28px}.both h4{font-size:16px;font-weight:800;padding-bottom:6px}
+.both ul{list-style:none;padding:0}.both>div:first-child ul{columns:2;column-gap:32px}.both li{break-inside:avoid;padding:10px 0 12px;border-top:1px solid var(--line)}.both a{display:block;overflow-wrap:anywhere}
+.who{font-size:14px;color:var(--soft)}.who b{color:var(--ink)}.more summary{cursor:pointer;color:var(--hot);font-size:15px;padding:8px 0}.more a{padding:6px 0 6px 12px;border-left:2px solid var(--line)}
+.pink{background:var(--pink)}h2{font-size:clamp(26px,3vw,38px)}h2+p{margin-top:10px;max-width:66ch}
+.gaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:26px 40px;margin-top:28px}.gaps h3{font-size:21px;line-height:1.25;margin:4px 0 12px;overflow-wrap:anywhere}.gaps p{font-size:15px}
+table{border-collapse:collapse;width:100%;margin-top:24px}th,td{text-align:left;vertical-align:top;padding:13px 20px 13px 0;border-top:1.5px solid var(--line)}thead th{border:0;color:var(--soft);font-weight:600;padding-bottom:8px}td:first-child{font-weight:800;white-space:nowrap}td a{text-decoration:underline;text-underline-offset:3px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px;margin-top:26px}.how h3{font-size:18px;margin-bottom:6px}
+footer{background:var(--wall);color:#e2d2e5}footer .in{display:flex;flex-wrap:wrap;gap:8px 32px}[hidden]{display:none!important}
+@media(max-width:1000px){.stand{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.top,.both{grid-template-columns:minmax(0,1fr)}.both>div:first-child ul{columns:1}.story>summary{grid-template-columns:minmax(0,1fr)}.stand{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stand>*{padding:11px 11px 13px;min-height:0}nav b{flex-basis:100%}
+table{font-size:15px}thead{display:none}tr{display:grid;padding:12px 0;border-top:1.5px solid var(--line)}td{border:0;padding:2px 0}td:empty{display:none}}
+</style></head><body>
+
+<header class="band wall"><div class="in">
+<nav aria-label="Main"><b>India News Lens</b><a href="#stories">Stories</a>{% if gaps %}<a href="#abroad">Reported abroad</a>{% endif %}<a href="#owners">Who owns them</a><a href="#how">How it works</a></nav>
+{% if lead %}<div class="top"><h1>One story, as {{ lead.n }} newsrooms told it</h1>
+<p>The most widely covered India story right now, from the past {{ hours }} hours. Every card is that outlet's own headline. Updated {{ lead and updated }}, India time.<span id="stale"></span></p></div>
+<div class="stand">{% for c in lead.cells %}{% if c.heads %}<a class="{{ "far" if c.outlet.side == "international" }}" href="{{ c.heads[0].url }}" target="_blank" rel="noopener noreferrer"><b>{{ c.outlet.name }}<small>{{ c.outlet.owner.short }}</small></b><span>{{ c.heads[0].title }}</span></a>
+{% else %}<div class="gap"><b>{{ c.outlet.name }}<small>{{ c.outlet.owner.short }}</small></b><span>{{ "Not in the part of its news we can see" if c.outlet.partial else "No headline found" }}</span></div>{% endif %}{% endfor %}</div>
+<p class="hint"><span class="chip"></span>International outlets. The line under each name is who owns or funds it.</p>{% endif %}
+</div></header>
+
+<main>
+<section class="band" id="stories"><div class="in"><h2>Compare every story</h2>
+<p class="soft">{{ stories|length }} stories that at least three outlets covered, most widely covered first. Open one to see each outlet's headline.</p>
+<div class="tools" role="group" aria-label="Filter stories"><button data-t="" aria-pressed="true">All</button>{% for t in topics %}<button data-t="{{ t }}" aria-pressed="false">{{ t }}</button>{% endfor %}
+<button id="far" aria-pressed="false">Also covered abroad</button><input id="find" type="search" placeholder="Search headlines" aria-label="Search headlines"></div>
+<p class="soft" id="count" aria-live="polite" style="margin-bottom:14px">Each mark is one outlet. Pink marks are international.</p>
+{% for s in stories %}<details class="story" data-t="{{ s.topic }}" {% if s.abroad %}data-far{% endif %} {% if loop.index == 2 %}open{% endif %}><summary><div><h3>{{ s.head.title }}</h3><p class="by">{{ s.by }}'s headline. {{ s.topic }}, latest {{ s.latest|clock }}</p></div>
+<div><p class="seen"><span>{{ s.n }} of {{ outlets|length }} outlets</span>{% if s.abroad %}<u>{{ s.abroad }} abroad</u>{% endif %}</p>{{ ticks(s) }}</div></summary>
+<div class="both">{{ side(s, "india", "In India") }}{{ side(s, "international", "Abroad") }}</div></details>
+{% endfor %}<p id="empty" class="soft" hidden style="padding:24px 0">No stories match. Try another topic or a shorter search.</p></div></section>
+
+{% if gaps %}<section class="band pink" id="abroad"><div class="in"><h2>Reported abroad, no close match here</h2>
+<p>International headlines about India from the past two days where we found no similar headline in the {{ n_india }} Indian outlets we read. The match is automatic and can miss things, so the closest Indian headline is shown too.</p>
+<div class="gaps">{% for g in gaps %}<article><p><b>{{ g.row.outlet and (outlets|selectattr("id", "equalto", g.row.outlet)|first).name }}</b>, {{ g.row.published|clock }}</p><h3><a href="{{ g.row.url }}" target="_blank" rel="noopener noreferrer">{{ g.row.title }}</a></h3>
+<p>Closest Indian headline: <a href="{{ g.nearest.url }}" target="_blank" rel="noopener noreferrer">{{ g.nearest.title }}</a> ({{ (outlets|selectattr("id", "equalto", g.nearest.outlet)|first).name }})</p></article>{% endfor %}</div></div></section>{% endif %}
+
+<section class="band" id="owners"><div class="in"><h2>Who owns these outlets</h2><p>Ownership is background. It doesn't change how any story is shown or sorted.</p>
+<table><thead><tr><th scope="col">Outlet</th><th scope="col">Owner or controller</th><th scope="col">Other interests</th><th scope="col">Sources</th></tr></thead><tbody>
+{% for o in outlets %}<tr><td>{{ o.name }}</td><td>{{ o.owner.controlled_by or "Not established from public sources. Run by " ~ o.owner.owner_company ~ "." }}</td><td>{{ o.owner.other_interests or "" }}</td><td>{% for u in o.owner.sources[:3] %}<a href="{{ u }}" target="_blank" rel="noopener noreferrer">Source {{ loop.index }}</a>{{ ", " if not loop.last }}{% endfor %} <span class="soft">({{ o.owner.as_of }})</span></td></tr>{% endfor %}</tbody></table></div></section>
+
+<section class="band" id="how" style="padding-top:0"><div class="in"><h2>How it works</h2><div class="how">
+<div><h3>Where headlines come from</h3><p>Public feeds and news listings of {{ n_india }} Indian and {{ n_abroad }} international outlets. This page read {{ "{:,}".format(n_read) }} headlines. We skip sites that don't allow it, which is why some well-known names are missing.</p></div>
+<div><h3>How stories are matched</h3><p>A program groups headlines with similar meaning. It sometimes splits one story in two or joins two that are only related. Sport, film and horoscopes are left out.</p></div>
+<div><h3>What "no headline found" means</h3><p>It wasn't in the listings we could read in this period. The outlet may have covered it earlier, later, or in words we didn't match. We only see part of what {{ outlets|selectattr("partial")|map(attribute="name")|join(" and ") }} publish.</p></div>
+<div><h3>No bias scores</h3><p>We don't rate outlets here. We're testing a way to measure how headlines lean, and won't publish scores until people with different politics agree with them.</p></div>
+</div></div></section></main>
+
+<footer class="band"><div class="in"><p>Headlines belong to their publishers and link to the original.</p>{% if contact %}<p><a href="{{ contact }}">Report a mistake</a></p>{% endif %}{% if repo %}<p><a href="{{ repo }}">See the code</a></p>{% endif %}</div></footer>
+
+<script>{
+const all=[...document.querySelectorAll(".story")],$=i=>document.getElementById(i),tabs=[...document.querySelectorAll("[data-t]:is(button)")];
+let topic="",far=false;const text=new Map(all.map(s=>[s,s.textContent.toLowerCase()]));
+const show=()=>{const q=$("find").value.trim().toLowerCase();let n=0;for(const s of all){const ok=(!topic||s.dataset.t===topic)&&(!far||"far" in s.dataset)&&(!q||text.get(s).includes(q));s.hidden=!ok;n+=ok}
+$("empty").hidden=n>0;$("count").textContent=(topic||far||q?`Showing ${n} of ${all.length}. `:"")+"Each mark is one outlet. Pink marks are international."};
+for(const b of tabs)b.onclick=()=>{topic=b.dataset.t;for(const x of tabs)x.setAttribute("aria-pressed",x===b);show()};
+$("far").onclick=e=>{far=!far;e.currentTarget.setAttribute("aria-pressed",far);show()};$("find").oninput=show;
+const h=Math.floor((Date.now()-Date.parse("{{ updated_iso }}"))/36e5);if(h>=12&&$("stale"))$("stale").textContent=` That was ${h} hours ago.`;
+}</script></body></html>

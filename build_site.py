@@ -1,0 +1,164 @@
+"""Build public/index.html, the page people read. Needs no labels and no hand-picked stories.
+
+It shows who covered each story and how they headlined it. It does not show lean scores:
+those stay off the public page until agreement.py gives a pass.
+"""
+import json
+import re
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+from urllib.parse import urlsplit
+
+import numpy as np
+from jinja2 import Environment, FileSystemLoader
+from sklearn.cluster import AgglomerativeClustering
+
+from cluster import components, embed, split, window
+from collect import ROOT, load
+from make_batch import blind
+from match import DIGEST
+
+REPO_URL = ""       # shown as "See the code" when filled in
+CONTACT = ""        # an email or form link for corrections; fill in before launch
+
+HOURS = 36          # how far back the page looks
+MIN_OUTLETS = 3     # a story needs this many outlets to be listed
+MAX_STORIES = 120
+MERGE = 0.18        # join groups whose centres are closer than this (checked by hand: 0.20 starts mixing stories)
+ATTACH = 0.73       # a foreign headline this close to an Indian one belongs to its story
+NO_MATCH = 0.72     # below this, no Indian headline is close enough to call the same story
+IST = timezone(timedelta(hours=5, minutes=30))
+
+SECTIONS = {
+    "India": "india india-news city cities politics elections karnataka tamil-nadu kerala delhi mumbai judiciary governance national news-updates india-today-insight telangana-news tamil-nadu-news kolkata-news",
+    "World": "world world-news global-news us-news diplomacy international",
+    "Business": "business business-news economy markets money companies budget",
+    "Technology": "technology tech sci-tech science artificial-intelligence gadgets",
+    None: "sport sports cricket football entertainment movies tv etimes web-series bollywood lifestyle life-style life-and-style astrology horoscopes "
+          "horoscope food travel fashion viral trending trending-news offbeat photogallery photos education education-today education-career jobs "
+          "brandit brandstudio dhbrandpr dhbrandspot genesis initiatives info sponsored magazine feature health",
+}
+TOPIC_OF = {s: topic for topic, names in SECTIONS.items() for s in names.split()}
+INDIA = re.compile(r"\b(Indian?s?|Modi|Delhi|Mumbai|Kashmir|Bengal|Punjab|Assam|Manipur|Kerala|Keralam|Tamil|Gujarat|Hindus?|BJP|Adani|Gandhi)\b")
+
+
+def topic(rows):
+    """The section most outlets filed the story under. None means sport, film and similar, which the page leaves out."""
+    votes = Counter()
+    for r in rows:
+        for part in urlsplit(r["url"]).path.lower().split("/")[1:4]:
+            if part in TOPIC_OF:
+                votes[TOPIC_OF[part]] += 1
+                break
+    if votes:
+        return votes.most_common(1)[0][0]
+    return "India" if any(INDIA.search(r["title"]) for r in rows) else "World"
+
+
+def unit(v):
+    return v / np.linalg.norm(v)
+
+
+def group(rows, vecs):
+    """Headline groups covering the same story, as lists of row numbers."""
+    small = [s for g in components(vecs) for s in split(g, vecs)]
+    small = [s for s in small if len({rows[i]["outlet"] for i in s}) >= 2]
+    if len(small) < 2:
+        return small
+    centres = np.array([unit(vecs[s].mean(0)) for s in small])
+    marks = AgglomerativeClustering(n_clusters=None, distance_threshold=MERGE, metric="cosine", linkage="average").fit_predict(centres)
+    merged = {}
+    for mark, s in zip(marks, small):
+        merged.setdefault(mark, []).extend(s)
+    return list(merged.values())
+
+
+def attach_foreign(groups, rows, vecs, foreign):
+    """Add foreign headlines the grouping missed, when their closest Indian headline is already in a story."""
+    home = {i: g for g in groups for i in g}
+    local = [i for i, r in enumerate(rows) if r["outlet"] not in foreign]
+    if not local:
+        return
+    for i, r in enumerate(rows):
+        if r["outlet"] in foreign and i not in home and INDIA.search(r["title"]):
+            near = vecs[local] @ vecs[i]
+            best = int(near.argmax())
+            if near[best] >= ATTACH and local[best] in home:
+                home[local[best]].append(i)
+
+
+def only_abroad(rows, vecs, foreign):
+    """Foreign headlines about India with no close Indian headline, each with the nearest one found."""
+    local = [i for i, r in enumerate(rows) if r["outlet"] not in foreign]
+    out = []
+    for i, r in enumerate(rows):
+        if r["outlet"] in foreign and INDIA.search(r["title"]) and local:
+            near = vecs[local] @ vecs[i]
+            if near.max() < NO_MATCH:
+                out.append({"row": r, "nearest": rows[local[int(near.argmax())]]})
+    return sorted(out, key=lambda x: x["row"]["published"], reverse=True)
+
+
+def when(stamp):
+    return datetime.fromisoformat(stamp).astimezone(IST)
+
+
+def clock(stamp):
+    t = when(stamp)
+    return f"{t.day} {t:%b}, {t.hour % 12 or 12}:{t:%M} {'am' if t.hour < 12 else 'pm'}"
+
+
+def build():
+    read = lambda name: json.loads((ROOT / name).read_text(encoding="utf-8"))
+    outlets, owners, store = read("outlets.json"), read("ownership.json")["outlets"], load()
+    for oid, o in outlets.items():
+        o["id"], o["owner"], o["partial"] = oid, owners[oid], o.get("partial", False)
+    foreign = {oid for oid, o in outlets.items() if o["side"] == "international"}
+    usable = lambda rs: [{**r, "title": blind(r["title"])} for r in rs if not DIGEST.search(r["title"])]
+    rows = usable(window(store, HOURS))
+    vecs = embed(rows)
+    groups = group(rows, vecs)
+    attach_foreign(groups, rows, vecs, foreign)
+
+    stories = []
+    for g in groups:
+        members = [rows[i] for i in g]
+        seen = {r["outlet"] for r in members}
+        subject = topic(members)
+        if len(seen) < MIN_OUTLETS or subject is None:
+            continue
+        centre = unit(vecs[g].mean(0))
+        order = sorted(g, key=lambda i: -float(vecs[i] @ centre))     # most typical headline first
+        cells = []
+        for oid, o in outlets.items():
+            mine = list({rows[i]["title"].lower(): rows[i] for i in order if rows[i]["outlet"] == oid}.values())
+            cells.append({"outlet": o, "heads": mine})
+        stories.append({"topic": subject, "head": rows[order[0]], "by": outlets[rows[order[0]]["outlet"]]["name"], "cells": cells,
+                        "n": len(seen), "abroad": len(seen & foreign), "latest": max(r["published"] for r in members)})
+    stories.sort(key=lambda s: (s["n"], s["latest"]), reverse=True)
+    stories = stories[:MAX_STORIES]
+    lead = next((s for s in stories if s["topic"] in ("India", "Business")), stories[0] if stories else None)
+
+    wide = usable(window(store))                                      # look back further before saying nothing was found
+    gaps = only_abroad(wide, embed(wide), foreign)
+    updated = max(r["fetched"] for r in store.values())
+    return {"outlets": list(outlets.values()), "stories": stories, "lead": lead, "gaps": gaps,
+            "topics": [t for t in SECTIONS if t and any(s["topic"] == t for s in stories)],
+            "read": Counter(r["outlet"] for r in rows), "n_read": len(rows), "hours": HOURS,
+            "n_india": len(outlets) - len(foreign), "n_abroad": len(foreign),
+            "updated": clock(updated), "updated_iso": updated, "repo": REPO_URL, "contact": CONTACT}
+
+
+def main():
+    env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=True, trim_blocks=True, lstrip_blocks=True)
+    env.filters["clock"] = clock
+    data = build()
+    out = ROOT / "public"
+    out.mkdir(exist_ok=True)
+    (out / "index.html").write_text(env.get_template("site.html").render(**data), encoding="utf-8")
+    print(f"public/index.html: {len(data['stories'])} stories from {data['n_read']} headlines, {len(data['gaps'])} reported only abroad")
+    return data
+
+
+if __name__ == "__main__":
+    main()

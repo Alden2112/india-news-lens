@@ -1,0 +1,18 @@
+{
+  "thehindu":     {"name": "The Hindu", "side": "india", "feeds": ["https://www.thehindu.com/news/national/feeder/default.rss"], "sitemaps": ["https://www.thehindu.com/sitemap/googlenews/all/all.xml"]},
+  "toi":          {"name": "Times of India", "side": "india", "feeds": ["https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms", "https://timesofindia.indiatimes.com/rssfeedstopstories.cms"], "sitemaps": ["https://timesofindia.indiatimes.com/sitemap/today", "https://timesofindia.indiatimes.com/sitemap/yesterday"]},
+  "ht":           {"name": "Hindustan Times", "side": "india", "feeds": ["https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml"], "sitemaps": ["https://www.hindustantimes.com/sitemap/today.xml", "https://www.hindustantimes.com/sitemap/yesterday.xml"]},
+  "ndtv":         {"name": "NDTV", "side": "india", "partial": true, "feeds": ["https://feeds.feedburner.com/ndtvnews-india-news", "https://feeds.feedburner.com/ndtvnews-top-stories", "https://feeds.feedburner.com/ndtvnews-latest"], "sitemaps": []},
+  "news18":       {"name": "News18", "side": "india", "feeds": ["https://www.news18.com/commonfeeds/v1/eng/rss/india.xml", "https://www.news18.com/commonfeeds/v1/eng/rss/politics.xml"], "sitemaps": ["https://www.news18.com/commonfeeds/v1/eng/sitemap/google-news/today.xml", "https://www.news18.com/commonfeeds/v1/eng/sitemap/google-news/yesterday.xml"]},
+  "indiatoday":   {"name": "India Today", "side": "india", "feeds": ["https://www.indiatoday.in/rss/1206514"], "sitemaps": ["https://www.indiatoday.in/news-it-sitemap.xml"]},
+  "republic":     {"name": "Republic World", "side": "india", "feeds": [], "sitemaps": ["https://www.republicworld.com/sitemaps/sitemaps-news.xml"]},
+  "opindia":      {"name": "OpIndia", "side": "india", "feeds": ["https://www.opindia.com/feed/"], "sitemaps": ["https://www.opindia.com/sitemap-news.xml", "https://www.opindia.com/news-sitemap.xml"]},
+  "scroll":       {"name": "Scroll", "side": "india", "feeds": ["https://feeds.feedburner.com/ScrollinArticles.rss"], "sitemaps": ["https://scroll.in/sitemap/news-sitemap.xml"]},
+  "theprint":     {"name": "ThePrint", "side": "india", "partial": true, "feeds": [], "sitemaps": ["https://theprint.in/googlenews.xml"]},
+  "quint":        {"name": "The Quint", "side": "india", "feeds": ["https://www.thequint.com/stories.rss"], "sitemaps": ["https://www.thequint.com/sitemap/today", "https://www.thequint.com/sitemap/yesterday"]},
+  "deccanherald": {"name": "Deccan Herald", "side": "india", "feeds": ["https://www.deccanherald.com/stories.rss"], "sitemaps": ["https://www.deccanherald.com/news_sitemap.xml"]},
+  "bbc":          {"name": "BBC News", "side": "international", "feeds": ["https://feeds.bbci.co.uk/news/world/asia/india/rss.xml"], "sitemaps": []},
+  "aljazeera":    {"name": "Al Jazeera", "side": "international", "feeds": ["https://www.aljazeera.com/xml/rss/all.xml"], "sitemaps": ["https://www.aljazeera.com/news-sitemap.xml"]},
+  "dw":           {"name": "Deutsche Welle", "side": "international", "feeds": ["https://rss.dw.com/rdf/rss-en-asia", "https://rss.dw.com/rdf/rss-en-world"], "sitemaps": []},
+  "diplomat":     {"name": "The Diplomat", "side": "international", "feeds": ["https://thediplomat.com/feed/"], "sitemaps": []}
+}

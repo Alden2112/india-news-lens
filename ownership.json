@@ -1,0 +1,298 @@
+{
+ "outlets": {
+  "thehindu": {
+   "short": "Kasturi family",
+   "name": "The Hindu",
+   "owner_company": "The Hindu Group Publishing Private Limited (THG Publishing), 52.04% held by Kasturi & Sons Limited and 47.96% by members of the extended family",
+   "controlled_by": "Kasturi family (descendants of S. Kasturi Ranga Iyengar), who wholly own Kasturi & Sons Limited across four family branches",
+   "funding_type": "family-media-group",
+   "other_interests": "BusinessLine, Frontline, Sportstar and the Tamil daily Hindu Tamil Thisai. Kasturi & Sons kept the group's real estate and other non-publishing businesses after the 2017 demerger.",
+   "political_link": null,
+   "sources": [
+    "https://www.newslaundry.com/2021/07/17/who-owns-your-media-the-hindu-divided-family-is-losing-revenue-and-readership",
+    "http://india.mom-gmr.org/en/owners/companies/detail/company/company/show/the-hindu-group/",
+    "https://www.afaqs.com/people-spotting/the-hindu-group-publishing-appoints-n-murali-as-chairman-12056834"
+   ],
+   "as_of": 2021,
+   "confidence": "high",
+   "note": "Shareholding percentages are from 2021. N. Murali became chairman of the publishing company in June 2026, succeeding Nirmala Lakshman. No ownership change since 2019 was found."
+  },
+  "toi": {
+   "short": "Jain family",
+   "name": "The Times of India",
+   "owner_company": "Bennett, Coleman and Company Limited (BCCL, The Times Group), unlisted",
+   "controlled_by": "Jain family (Samir Jain and Vineet Jain), mainly through Bharat Nidhi, Camac Commercial, PNB Finance & Industries and other group companies",
+   "funding_type": "family-media-group",
+   "other_interests": "Television, radio, music, films, digital (Times Internet), real estate listings, education and financial services. These non-publishing businesses are being moved to a separate company, Times Horizon Private Limited.",
+   "political_link": null,
+   "sources": [
+    "https://www.newslaundry.com/2021/07/09/how-the-closely-held-times-group-is-caught-in-a-whirlwind",
+    "http://india.mom-gmr.org/en/owners/individual-owners/detail/owner/owner/show/the-jain-family/",
+    "https://www.livelaw.in/corporate-law/nclt-approves-times-groups-plan-to-hive-off-non-publishing-businesses-into-new-company-310608",
+    "https://indiantelevision.com/mam/nclt-says-yes-to-times-group-proposal-to-tear-itself-in-half-251121/",
+    "https://bestmediainfo.com/mediainfo/mediainfo-digital/cci-clears-bccl-internal-reorganisation-times-horizon-to-house-demerged-eibme-biz-11131915",
+    "https://www.exchange4media.com/media-print-news/times-group-reorganises-businesses-moves-bccl-employees-to-times-horizon-from-sept-1-157543.html"
+   ],
+   "as_of": 2025,
+   "confidence": "medium",
+   "note": "Ownership is being reorganised. The company law tribunal approved the demerger in November 2025 and the competition regulator cleared it in February 2026; staff transfers were reported for 1 September 2026 (the last two read as search excerpts). Trade press reports that publishing, including The Times of India, stays in BCCL under Samir Jain and that Vineet Jain heads the demerged businesses, but no company statement of individual stakes was found. Published shareholding figures conflict: 47% through three companies plus 1.09% direct (Newslaundry, 2021) against 86.17% through subsidiaries (Media Ownership Monitor, 2019). Do not quote a percentage."
+  },
+  "ht": {
+   "short": "Shobhana Bhartia",
+   "name": "Hindustan Times",
+   "owner_company": "HT Media Limited (listed), 69.50% held by The Hindustan Times Limited (September 2026)",
+   "controlled_by": "Shobhana Bhartia, through Earthstone Holding (Two), BCM Holding and trustee companies that control The Hindustan Times Limited (K.K. Birla family group)",
+   "funding_type": "family-media-group",
+   "other_interests": "Mint, the Hindi daily Hindustan, radio and digital services. Her husband Shyam S. Bhartia co-founded the Jubilant Bhartia Group (pharmaceuticals and other businesses).",
+   "political_link": "Shobhana Bhartia was a nominated (not elected) member of the Rajya Sabha from 16 February 2006 to 15 February 2012. Her father K.K. Birla was a Rajya Sabha member from 1984 to 2002.",
+   "sources": [
+    "https://www.screener.in/company/HTMEDIA/",
+    "https://newslaundry.com/2022/07/19/who-owns-your-media-hindustan-timess-journey-from-broadsheet-to-media-conglomerate",
+    "https://india.mom-gmr.org/en/owners/companies/detail/company/company/show/ht-media/",
+    "https://en.wikipedia.org/wiki/Shobhana_Bhartia"
+   ],
+   "as_of": 2026,
+   "confidence": "high",
+   "note": "The 69.50% figure is from September 2026. The holding chain above The Hindustan Times Limited is from 2022. The legal operator of hindustantimes.com was not verified; the entry covers the newspaper."
+  },
+  "ndtv": {
+   "short": "Adani Group",
+   "name": "NDTV",
+   "owner_company": "New Delhi Television Limited (listed), a subsidiary of AMG Media Networks Limited, which belongs to Adani Enterprises",
+   "controlled_by": "Adani Group, founded by Gautam Adani. Promoter holding 69.02% (September 2026), through RRPR Holding and Vishvapradhan Commercial.",
+   "funding_type": "conglomerate",
+   "other_interests": "Ports, airports, logistics, roads, power generation and transmission, renewable energy, city gas, cement, mining, data centres, defence. Also the news agency IANS.",
+   "political_link": null,
+   "sources": [
+    "https://www.screener.in/company/NDTV/",
+    "https://www.business-standard.com/article/companies/adani-group-acquires-ndtv-promoter-stake-of-27-26-for-rs-602-crore-122123001050_1.html",
+    "https://scanx.trade/stock-market-news/corporate-actions/ndtv-s-promoters-adjust-stakes-following-rights-issue/21911031",
+    "https://www.adaniports.com/digital-reports/ports/2026/adani-portfolio-of-companies.html",
+    "https://www.newslaundry.com/2026/01/24/adani-moves-to-100-percent-ownership-of-ians"
+   ],
+   "as_of": 2026,
+   "confidence": "high",
+   "note": "Ownership change: control passed from founders Prannoy Roy and Radhika Roy to the Adani Group in December 2022. The stake rose from 64.71% to 69.02% after a rights issue in autumn 2025 (split reported as RRPR 59.80% and Vishvapradhan 9.22%, read as a search excerpt)."
+  },
+  "news18": {
+   "short": "Reliance Industries",
+   "name": "News18",
+   "owner_company": "Network18 Media & Investments Limited (listed)",
+   "controlled_by": "Reliance Industries Limited, named as ultimate controlling entity in the company's accounts. The same accounts state that Mukesh Ambani and his family together control Reliance Industries. Promoter holding 56.89% (September 2026).",
+   "funding_type": "conglomerate",
+   "other_interests": "Retail, digital services, oil to chemicals, oil and gas, media and entertainment",
+   "political_link": null,
+   "sources": [
+    "https://www.ril.com/sites/default/files/2026-05/Network18_Media_Investments_Limited.pdf",
+    "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=381A731A_B89E_4F64_9BEA_38E2B3D2426A_095527.pdf",
+    "https://www.screener.in/company/NETWORK18/",
+    "https://www.icra.in/Rating/GetRationalReportFilePdf?id=140094",
+    "https://www.ril.com/ar2025-26/index.html"
+   ],
+   "as_of": 2026,
+   "confidence": "high",
+   "note": "Changing now: on 16 December 2026 Reliance Industries notified the exchanges that it intends to buy up to 50.94% of Network18 directly from six other promoter entities, on or after 23 December 2026. This is a transfer within the promoter group and does not change ultimate control. TV18 merged into Network18 in October 2024, which took the promoter holding from 75% to 56.89%."
+  },
+  "indiatoday": {
+   "short": "Aroon Purie and family",
+   "name": "India Today",
+   "owner_company": "Living Media India Limited, which is also the main promoter of the listed T.V. Today Network Limited (India Today TV, Aaj Tak)",
+   "controlled_by": "Aroon Purie and family, 58.5% of Living Media directly and through World Media Private Limited (2022). IGH Holdings, an Aditya Birla Group company, held 41.5% (2022).",
+   "funding_type": "family-media-group",
+   "other_interests": "Printing (Thomson Press), Business Today, Vasant Valley School and a media institute",
+   "political_link": null,
+   "sources": [
+    "https://www.newslaundry.com/2022/07/18/who-owns-your-media-the-highs-and-lows-of-the-india-today-group",
+    "https://www.screener.in/company/TVTODAY/",
+    "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=D67EF5AD_339D_4438_85C8_FFD2D308FF66_123356.pdf",
+    "https://india.mom-gmr.org/en/owners/individual-owners/detail/owner/owner/show/the-purie-family/"
+   ],
+   "as_of": 2022,
+   "confidence": "high",
+   "note": "The Living Media split is from 2022; no newer figure was found. Promoter holding in T.V. Today Network rose from 58.45% to 63.20% in late 2025, and World Media bought a further 0.34% in November 2026."
+  },
+  "republic": {
+   "short": "Arnab Goswami, majority owner",
+   "name": "Republic World / Republic TV",
+   "owner_company": "ARG Outlier Media Private Limited",
+   "controlled_by": "Arnab Goswami, over 82% according to a company statement of February 2020. May 2019 company filings reported by Newslaundry show most of this held through SARG Media Holding Private Limited.",
+   "funding_type": "independent-company",
+   "other_interests": null,
+   "political_link": null,
+   "sources": [
+    "https://www.republicworld.com/business/republic-media-networks-shareholding-public-arnab-goswami-sole-owner",
+    "https://www.newslaundry.com/2021/01/30/from-asianet-to-manyavar-how-republic-become-an-editor-controlled-company",
+    "https://scroll.in/latest/874159/scroll_in",
+    "https://en.wikipedia.org/wiki/Republic_TV"
+   ],
+   "as_of": 2020,
+   "confidence": "medium",
+   "note": "No ownership data newer than 2021 was found. Filings from May 2019 put SARG Media at 80.36% of the company and Goswami at 62.13% of SARG Media and 0.03% directly, and the sources do not explain how this relates to the 82% figure. Ownership change: Asianet News Media & Entertainment, the company of early investor Rajeev Chandrasekhar, cut its stake from May 2019; sources differ on whether it left fully or stayed as a minority investor. Chandrasekhar, then a Member of Parliament, left the board on 31 March 2018 after joining the BJP that month. He is not the current controlling owner."
+  },
+  "opindia": {
+   "short": "Owner not established",
+   "name": "OpIndia",
+   "owner_company": "Aadhyaasi Media And Content Services Private Limited according to the site's About page; Gavishti Media Private Limited according to its Terms page",
+   "controlled_by": null,
+   "funding_type": "independent-company",
+   "other_interests": null,
+   "political_link": null,
+   "sources": [
+    "https://www.opindia.com/about/",
+    "https://www.opindia.com/terms-and-conditions/",
+    "https://www.newslaundry.com/2020/06/23/opindia-hate-speech-vanishing-advertisers-and-an-undisclosed-bjp-connection",
+    "https://en.wikipedia.org/wiki/OpIndia"
+   ],
+   "as_of": 2025,
+   "confidence": "low",
+   "note": "Current ownership is unresolved: the outlet's own pages name two different companies (both read as search excerpts; the site blocks automated access). The About page says Gavishti Media was incorporated in 2025 by the original promoters. Last reported shareholding, from January 2019 filings cited by Newslaundry in 2020: Kaut Concepts Management Pvt Ltd 98%, Rahul Roushan 1%, Nupur J. Sharma 1%. Whether this still holds is unknown. Separated from Swarajya's publisher Kovai Media in 2018."
+  },
+  "scroll": {
+   "short": "Owner not established",
+   "name": "Scroll.in",
+   "owner_company": "SCSN Private Limited (India), linked to Scroll Media Inc. (Delaware, USA)",
+   "controlled_by": null,
+   "funding_type": "independent-company",
+   "other_interests": null,
+   "political_link": null,
+   "sources": [
+    "https://scroll.in/terms",
+    "https://india.mom-gmr.org/en/owners/companies/detail/company/company/show/scroll-media-inc/",
+    "https://en.wikipedia.org/wiki/Scroll.in",
+    "https://sundayguardianlive.com/news/top-5/as-fcra-bill-goes-to-jpc-records-show-foreign-capital-backing-for-indias-digital-news-media-262293/"
+   ],
+   "as_of": 2019,
+   "confidence": "low",
+   "note": "The operating company is confirmed by the site's own terms. Shareholding is not public. Media Ownership Monitor (2019) found founder Samir Patil in all listed officer posts of Scroll Media Inc. and treated him as controlling, but could not establish whether he holds shares. Omidyar Network and the Media Development Investment Fund invested in 2014; their current position is unknown."
+  },
+  "theprint": {
+   "short": "Shekhar Gupta, majority owner",
+   "name": "ThePrint",
+   "owner_company": "Printline Media Private Limited",
+   "controlled_by": "Shekhar Gupta, founder-chairman and majority shareholder, with minority investors",
+   "funding_type": "independent-company",
+   "other_interests": "Shekhar Gupta and his wife Neelam Jolly hold 9% of The Indian Express Private Limited (FY2022)",
+   "political_link": null,
+   "sources": [
+    "https://theprint.in/about-us/",
+    "https://india.mom-gmr.org/en/owners/companies/detail/company/company/show/printline-media/",
+    "https://www.medianama.com/2017/07/223-shekhar-gupta-theprint-funding/",
+    "https://www.newslaundry.com/2023/03/25/who-owns-your-media-the-indian-express-empire-and-where-it-stands-today"
+   ],
+   "as_of": 2019,
+   "confidence": "medium",
+   "note": "Both stake figures found show a Gupta majority but they conflict: 99% (Media Ownership Monitor, 2019) against about 80% (2017 press reports that investors held about 20%). Do not quote a percentage. Investors named on the outlet's current About page include Nandan Nilekani, N.R. Narayana Murthy, the late Ratan Tata, Kiran Mazumdar-Shaw, Uday Kotak, Vijay Shekhar Sharma and Bhavish Aggarwal."
+  },
+  "quint": {
+   "short": "Raghav Bahl and Ritu Kapur",
+   "name": "The Quint",
+   "owner_company": "Quint Digital Limited (listed on BSE)",
+   "controlled_by": "Promoter group led by founders Raghav Bahl and Ritu Kapur, 56.17% (November 2026)",
+   "funding_type": "listed-company",
+   "other_interests": "Publishing software (Quintype) and a 14.4% stake in the US newspaper publisher Lee Enterprises (2026)",
+   "political_link": null,
+   "sources": [
+    "https://www.screener.in/company/QUINT/",
+    "https://thequint.com/news/understanding-the-ownership-of-the-quint-and-clearing-common-misconceptions",
+    "https://www.multibagg.ai/market-pulse/articles/quint-digital-promoter-stake-increase-cmvrnniwe003k2lpu0rxd9xbn",
+    "https://dealroom.co/news/169346-quint-digital-discloses-14-4-lee-enterprises-stake-built-for-16-8-millio/"
+   ],
+   "as_of": 2026,
+   "confidence": "high",
+   "note": "Promoter holding was 65.56% in September 2026 and 56.17% in November 2026, the month in which new shares were issued on warrant conversion. The Quint states that the Adani Group has no ownership in it: in 2023 Quint Digital sold a different company, Quintillion Business Media (which ran BloombergQuint), to Adani's AMG Media Networks."
+  },
+  "deccanherald": {
+   "short": "Nettakallappa family",
+   "name": "Deccan Herald",
+   "owner_company": "The Printers (Mysore) Private Limited",
+   "controlled_by": "Nettakallappa family, heirs of founder K.N. Guruswamy",
+   "funding_type": "family-media-group",
+   "other_interests": "Prajavani (Kannada daily), Sudha and Mayura magazines",
+   "political_link": null,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Deccan_Herald",
+    "https://printersmysore.com/Team.html",
+    "https://printersmysore.com/Brands.html"
+   ],
+   "as_of": 2026,
+   "confidence": "medium",
+   "note": "Family ownership is stated by Wikipedia, citing the company and the newspaper. The company's own site confirms that family members K.N. Tilak Kumar and K.N. Shanth Kumar are directors but does not state shareholdings. No percentages were found. The year is the date the undated pages were read."
+  },
+  "bbc": {
+   "short": "UK public broadcaster",
+   "name": "BBC",
+   "owner_company": "British Broadcasting Corporation, a public corporation established by Royal Charter",
+   "controlled_by": "No owner or shareholders. Governed by the BBC Board under the Royal Charter and regulated by Ofcom.",
+   "funding_type": "public-broadcaster",
+   "other_interests": "BBC Studios and other commercial subsidiaries",
+   "political_link": null,
+   "sources": [
+    "https://www.gov.uk/government/publications/bbc-charter-and-framework-agreement/bbc-charter",
+    "https://www.nao.org.uk/wp-content/uploads/2026/12/dcms-bbc-2025-26.pdf"
+   ],
+   "as_of": 2026,
+   "confidence": "high",
+   "note": "Principally funded by the UK television licence fee: 3.88 billion pounds of 5.96 billion pounds total income in 2025-26. The government sets the fee. The Chair and four nation members of the Board are appointed by Order in Council after open competition. The Charter states that the BBC must be independent. It runs to 31 December 2027 and is under review."
+  },
+  "aljazeera": {
+   "short": "Funded in part by Qatar",
+   "name": "Al Jazeera",
+   "owner_company": "Al Jazeera Media Network, a private foundation for public benefit under Qatari law",
+   "controlled_by": "Contested. The network says it is not owned by Qatar and that its content is not controlled by the government. It says it is funded in part by the Qatari government. State Media Monitor describes it as owned by the Emir of Qatar, and it reports that the US Department of Justice found it controlled and funded by the Qatari government.",
+   "funding_type": "state-funded",
+   "other_interests": null,
+   "political_link": null,
+   "sources": [
+    "https://network.aljazeera.net/en/more/faq",
+    "https://statemediamonitor.com/2024/07/al-jazeera-media-network-ajmn/"
+   ],
+   "as_of": 2026,
+   "confidence": "medium",
+   "note": "State funding is accepted by the network itself; ownership and control are disputed, so show both positions. State Media Monitor lists the chairman as Sheikh Hamad bin Thamer Al Thani, a member of Qatar's ruling family who also chairs the state's Qatar Media Corporation (read as a search excerpt). No audited accounts are published."
+  },
+  "dw": {
+   "short": "German public broadcaster",
+   "name": "Deutsche Welle (DW)",
+   "owner_company": "Deutsche Welle, a non-profit public-law institution for foreign broadcasting under the Deutsche Welle Act",
+   "controlled_by": "No shareholders. A German federal public body with self-administration, supervised by its Broadcasting Council.",
+   "funding_type": "public-broadcaster",
+   "other_interests": null,
+   "political_link": null,
+   "sources": [
+    "https://www.gesetze-im-internet.de/dwg/BJNR309410997.html",
+    "https://www.aa.com.tr/en/europe/deutsche-welle-to-shut-greek-service-cut-160-jobs-after-funding-reduction-in-germany/3834299"
+   ],
+   "as_of": 2026,
+   "confidence": "high",
+   "note": "Funded from the German federal budget, 415 million euros in 2026. Of 17 Broadcasting Council members, the Bundestag and Bundesrat elect two each, the federal government appoints three and civil society organisations appoint ten."
+  },
+  "diplomat": {
+   "short": "James Pach",
+   "name": "The Diplomat",
+   "owner_company": "Diplomat Media Inc. (USA), linked to the Tokyo companies MHT Corporation and Trans-Asia Inc.",
+   "controlled_by": "James Pach, publisher, chief executive of Diplomat Media Inc. and founder and chief executive of MHT Corporation",
+   "funding_type": "independent-company",
+   "other_interests": "Translation and language services (MHT Corporation, Tokyo)",
+   "political_link": null,
+   "sources": [
+    "https://thediplomat.com/commerce-disclosure/",
+    "https://thediplomat.com/people/",
+    "https://www.mhtcorp.com/en/node/29",
+    "https://en.wikipedia.org/wiki/The_Diplomat_(magazine)"
+   ],
+   "as_of": 2026,
+   "confidence": "medium",
+   "note": "All sources describe companies linked to James Pach, but they disagree on which one is the owner: MHT Corporation says it acquired the magazine in December 2007, while Wikipedia also says Pach acquired it then through Trans-Asia Inc. The magazine's own pages list Diplomat Media Inc. and Trans-Asia Inc. No shareholding record was found. The outlet's pages block automated access and MHT's page returned an error, so both were read as search excerpts."
+  }
+ },
+ "gov_print_ads": {
+  "period": "2020-21 to 2024-25 (five financial years, total)",
+  "source": "https://www.newslaundry.com/2026/08/04/modi-govt-spent-rs-910-crore-on-print-ads-in-5-years-times-of-india-biggest-beneficiary",
+  "amounts_crore": {
+   "toi": 78.22,
+   "ht": 47.8,
+   "thehindu": null,
+   "deccanherald": null
+  }
+ }
+}

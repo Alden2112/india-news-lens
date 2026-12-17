@@ -1,0 +1,49 @@
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from build_site import attach_foreign, clock, only_abroad, topic
+
+FOREIGN = {"bbc"}
+
+
+def row(outlet, title, url="https://x.com/a/b", published="2026-12-17T10:00:00+00:00"):
+    return {"outlet": outlet, "title": title, "url": url, "published": published}
+
+
+def vec(angle):
+    return np.array([np.cos(np.radians(angle)), np.sin(np.radians(angle))])
+
+
+def test_topic_follows_the_section_most_outlets_used():
+    rows = [row("a", "t", "https://a.com/india/x"), row("b", "t", "https://b.com/news/business/x"), row("c", "t", "https://c.com/india-news/x")]
+    assert topic(rows) == "India"
+
+
+def test_sport_and_film_are_left_out():
+    assert topic([row("a", "India win", "https://a.com/cricket/x"), row("b", "India win", "https://b.com/sports/x")]) is None
+
+
+def test_topic_falls_back_to_the_headline():
+    assert topic([row("a", "Modi visits Delhi")]) == "India"
+    assert topic([row("a", "Storm hits Cuba")]) == "World"
+
+
+def test_foreign_headline_joins_the_story_of_its_closest_indian_headline():
+    rows = [row("toi", "Mine blast toll"), row("ht", "Mine blast"), row("bbc", "India mine explosion"), row("bbc", "Storm hits Cuba")]
+    vecs, groups = np.array([vec(0), vec(5), vec(30), vec(10)]), [[0, 1]]
+    attach_foreign(groups, rows, vecs, FOREIGN)
+    assert groups == [[0, 1, 2]]
+
+
+def test_only_abroad_lists_unmatched_india_headlines_with_the_nearest():
+    rows = [row("toi", "Budget"), row("bbc", "India evictions"), row("bbc", "India budget"), row("bbc", "Cuba storm")]
+    gaps = only_abroad(rows, np.array([vec(0), vec(80), vec(10), vec(90)]), FOREIGN)
+    assert [g["row"]["title"] for g in gaps] == ["India evictions"]
+    assert gaps[0]["nearest"]["title"] == "Budget"
+
+
+def test_clock_shows_india_time():
+    assert clock("2026-12-17T18:45:00+00:00") == "18 Dec, 12:15 am"

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Headline labelling</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f7f5;--card:#fff;--ink:#191919;--soft:#5d5d5d;--line:#dcdcd8;--accent:#1b64be}
+@media(prefers-color-scheme:dark){:root{--bg:#121212;--card:#1d1d1d;--ink:#efefef;--soft:#a8a8a8;--line:#3a3a3a;--accent:#84b9f3}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.35rem;margin:0 0 8px}p{margin:0 0 12px}.soft{color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin:16px 0}
+label{display:block;margin:0 0 14px;font-weight:600}input,select{display:block;width:100%;margin-top:6px;padding:10px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+button{font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;cursor:pointer}
+button:hover{border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.gov{font-size:.95rem;color:var(--soft);margin-bottom:6px}.gov b{color:var(--ink)}
+.headline{font:600 1.4rem/1.35 Georgia,"Times New Roman",serif;min-height:5.4em;overflow-wrap:anywhere}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.choices button small{display:block;color:var(--soft)}
+.choices button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.row{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap}
+progress{width:100%;height:8px;accent-color:var(--accent)}ul{padding-left:20px;margin:0}li{margin:4px 0}[hidden]{display:none!important}
+@media(max-width:480px){.choices{grid-template-columns:1fr}.headline{font-size:1.2rem}}
+</style></head><body><main>
+<section id="intro">
+<h1>Does this headline make the government look better or worse?</h1>
+<p>You'll see {{ n }} headlines, one at a time, without the name of the news outlet. Stop whenever you like: your answers are saved in this browser.</p>
+<div class="card"><label>Your initials<input id="who" maxlength="12" autocomplete="off"></label>
+<label>In Indian politics, which side are you closer to?<select id="lean"><option value="">Choose one</option><option value="ruling">The ruling BJP-led alliance</option><option value="opposition">The opposition</option><option value="neither">Neither</option><option value="unsaid">I'd rather not say</option></select></label>
+<p class="soft">We ask so the group has a mix of views. Labels are only trustworthy if people who disagree on politics agree on them.</p>
+<button class="main" id="start">Start labelling</button><p id="err" role="alert" style="margin:12px 0 0"></p></div>
+<div class="card"><p><b>How to decide</b></p><ul>
+<li>Judge only the words of the headline, and only for the government named above it.</li>
+<li>Bad news isn't automatically critical. "Mine blast toll rises to 33" is neutral.</li>
+<li>Good news isn't automatically favourable. "India, EU sign trade deal" is neutral.</li>
+<li>Quoting one side counts. "Opposition slams PM over deal" is critical.</li>
+<li>Don't judge whether it's true or fair. If you're torn, choose neutral.</li></ul></div>
+</section>
+<section id="work" hidden>
+<progress id="bar" max="{{ n }}" value="0" aria-label="Progress"></progress><p class="soft" id="count" aria-live="polite"></p>
+<div class="card"><div class="gov">Government: <b id="gov"></b></div><div class="headline" id="head"></div>
+<div class="choices"><button data-v="critical">Looks worse<small>key 1</small></button><button data-v="neutral">Neither<small>key 2</small></button><button data-v="favourable">Looks better<small>key 3</small></button></div></div>
+<div class="row"><button id="back">Back</button><button id="save" class="main">Download my answers</button></div>
+<p class="soft" id="done" style="margin-top:12px"></p>
+</section></main>
+<script>
+const items={{ batch }}, KEY="headline-labels-{{ version }}", $=id=>document.getElementById(id);
+let s={who:"",lean:"",labels:{}}, i=0;
+try{s=JSON.parse(localStorage.getItem(KEY))||s}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+$("who").value=s.who;$("lean").value=s.lean;
+function show(){const n=Object.keys(s.labels).length,x=items[i];$("bar").value=n;$("count").textContent=`Headline ${i+1} of ${items.length}, ${n} answered`;
+$("gov").textContent=x.government;$("head").textContent=x.headline;$("back").disabled=!i;
+document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-pressed",s.labels[x.item]===b.dataset.v));
+$("done").textContent=n===items.length?"All done. Download your answers and send the file back.":"";}
+function pick(v){s.labels[items[i].item]=v;keep();if(i<items.length-1)i++;show()}
+$("start").onclick=()=>{s.who=$("who").value.trim();s.lean=$("lean").value;if(!s.who||!s.lean){$("err").textContent="Enter your initials and choose an option to start.";return}
+keep();i=items.findIndex(x=>!s.labels[x.item]);if(i<0)i=items.length-1;$("intro").hidden=true;$("work").hidden=false;show()};
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>pick(b.dataset.v));
+$("back").onclick=()=>{i--;show()};
+addEventListener("keydown",e=>{if($("work").hidden||e.ctrlKey||e.metaKey||e.altKey)return;const v={1:"critical",2:"neutral",3:"favourable"}[e.key];if(v)pick(v);else if(e.key==="ArrowLeft"&&i)$("back").click()});
+$("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({...s,version:"{{ version }}"},null,1)],{type:"application/json"}));
+a.download=`labels-${s.who.replace(/\W+/g,"_")}.json`;a.click();URL.revokeObjectURL(a.href)};
+</script></body></html>

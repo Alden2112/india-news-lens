@@ -1,0 +1,109 @@
+# India News Lens
+
+See how different news outlets headline the same Indian political story: who ran it, whether
+the headline makes the government look better or worse, and who owns the outlet. Indian and
+international outlets appear side by side.
+
+It compares coverage. It doesn't tell you which outlet is right, and it doesn't claim to be unbiased.
+
+> **Status: early experiment.** The lean labels haven't been checked against enough people yet.
+> Don't use them to make claims about a named outlet until `agreement.py` gives a pass.
+
+## What it does
+
+1. Collects headlines from 16 outlets' public feeds and news sitemaps.
+2. Groups headlines about the same story.
+3. Prepares a shuffled set with outlet names removed, so labels can't be swayed by who wrote the headline.
+4. Builds a news page comparing coverage and ownership, and a separate test report with headline lean.
+5. Tests the labels against people with different politics.
+
+## Set up
+
+You need Python 3.11 or later.
+
+    git clone <this repository>
+    cd india-news-lens
+    python -m venv .venv
+    source .venv/bin/activate        # on Windows: .venv\Scripts\activate
+    pip install -r requirements.txt
+    pytest
+
+On Windows, also run `set PYTHONUTF8=1` (or `$env:PYTHONUTF8=1` in PowerShell) so Hindi text prints correctly.
+
+## Make the news page
+
+    python collect.py          # fetch headlines
+    python build_site.py       # writes public/index.html
+
+That is all it needs: stories are grouped and sorted automatically, with no labels. The page shows who covered
+each story, every outlet's headline and who owns it. It has no lean scores, on purpose.
+
+To publish it free on GitHub Pages, open **Settings > Pages** and set the source to **GitHub Actions**. Then, under
+**Settings > Secrets and variables > Actions > Variables**, add `PUBLISH_SITE` with the value `true`. The workflow in
+`.github/workflows/site.yml` refreshes the page every three hours. Before launch, fill in
+`REPO_URL` and `CONTACT` at the top of `build_site.py` so readers can report mistakes.
+
+If you run a public news page from India, check the IT Rules 2021 first. They treat a "news aggregator" as a
+publisher with its own duties, unless it isn't run as a systematic business, professional or commercial activity.
+
+## Make a labelled report
+
+    python collect.py          # fetch headlines; sources only go back a day or two, so run it daily
+    python cluster.py          # list stories, ranked by how many outlets ran them
+
+Now edit `stories.json`. The stories in it are an example from December 2026, so replace them with
+ones from your list. Each needs a title, the government being judged, and words its headlines must contain.
+
+    python audit.py            # shows headlines your words may have missed
+    python make_batch.py       # writes data/todo.json, the headlines that need a label
+
+Label `data/todo.json` twice, independently, following [RUBRIC.md](RUBRIC.md). A person or an AI model can
+do it. Save the results as `data/labels_model_a.json` and `data/labels_model_b.json`:
+
+    {"h001": {"stance": "critical", "voice": "quoted"}, "h002": {"stance": "neutral", "voice": "none"}}
+
+Then build the page. Headlines where the two passes disagree are marked "?" and left out of the counts.
+
+    python report.py           # writes out/report.html
+
+## Check the labels with people
+
+    python make_label_page.py  # writes out/label.html, one file you can send to anyone
+    python agreement.py        # compares people with each other and with the model
+
+Ask at least four people with different politics. Put the files they send back in `labels/`. The labels pass
+if the model agrees with people about as well as people agree with each other.
+
+Those files contain initials and political leaning. Git ignores them; keep it that way.
+
+## Other tools
+
+- `backtest_collect.py` and `backtest.py` test whether an outlet's score holds steady over time, using rules
+  fixed in advance in [BACKTEST.md](BACKTEST.md). Allow at least 100 headlines per outlet before trusting a score.
+- `forum_collect.py` gathers public posts from Bluesky, Mastodon and Lemmy without keeping names. Treat the
+  results as examples of what people say, not as public opinion. Your search terms largely decide the answer.
+
+## Ground rules
+
+Contributions are welcome if they keep to these:
+
+- **Respect sites' wishes.** Check robots.txt, skip sites that refuse, and never open article pages. Don't add
+  sources that forbid automated reading, such as Reddit or Quora.
+- **Keep only the headline, a short summary and the link.** Don't commit collected data.
+- **Judge every outlet and party by the same rubric.** "Critical" doesn't mean wrong or biased.
+- **Keep ownership separate from lean.** It is background and must never feed into a score.
+- **Show uncertainty.** Say how many headlines a number rests on, and never rank outlets on small samples.
+- **Don't profile people.** No names, and no guessing an individual's politics.
+
+Useful first contributions: checking `ownership.json`, adding Hindi and other Indian languages, adding
+outlets, and a script that labels headlines with a model of your choice.
+
+## Ownership data
+
+`ownership.json` gives a source, year and confidence for each outlet, as found in December 2026. It was
+gathered with AI help and may be wrong or out of date. Follow the sources before relying on it. To correct
+something, open an issue with a link to a company filing or the outlet's own page.
+
+## Licence
+
+Code is under the [MIT licence](LICENSE). Headlines belong to their publishers and aren't included.

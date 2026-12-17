@@ -1,0 +1,12 @@
+beautifulsoup4
+fastembed
+feedparser
+jinja2
+lxml
+numpy
+pytest
+python-dateutil
+requests
+scikit-learn
+scipy
+truststore
