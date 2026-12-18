@@ -13,7 +13,8 @@ It compares coverage. It doesn't tell you which outlet is right, and it doesn't 
 
 ## What it does
 
-1. Collects headlines from 16 outlets' public feeds and news sitemaps.
+1. Collects headlines from the public feeds and news sitemaps of 21 outlets: Indian newspapers, TV channels
+   (their websites, not what's said on air) and news websites, plus four international outlets.
 2. Groups headlines about the same story.
 3. Prepares a shuffled set with outlet names removed, so labels can't be swayed by who wrote the headline.
 4. Builds a news page comparing coverage and ownership, and a separate test report with headline lean.

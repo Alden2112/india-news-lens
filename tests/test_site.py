@@ -62,3 +62,22 @@ def test_headers_allow_only_the_pages_own_script():
     text = headers("<p>x</p><script>let a=1</script>")
     assert "script-src 'sha256-" in text and "script-src 'unsafe-inline'" not in text
     assert headers("<script>let a=1</script>") != headers("<script>let a=2</script>")
+
+
+def test_tv_channels_film_and_regional_sections_are_sorted():
+    assert topic([row("a", "t", "https://www.timesnownews.com/entertainment-news/south/x"), row("b", "t", "https://news.abplive.com/entertainment/x")]) is None
+    assert topic([row("a", "t", "https://www.newsx.com/regionals/x"), row("b", "t", "https://www.indiatvnews.com/west-bengal/x")]) == "India"
+
+
+def test_robots_refusal_means_the_site_is_not_read(monkeypatch):
+    import collect
+
+    class Refused:
+        status_code, ok, text = 403, False, ""
+
+    monkeypatch.setattr(collect.requests, "get", lambda *a, **k: Refused())
+    try:
+        collect.get("https://refuses.example/news.xml", {})
+    except collect.Blocked:
+        return
+    raise AssertionError("a site that refuses robots.txt was read anyway")

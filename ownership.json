@@ -283,6 +283,105 @@
    "as_of": 2026,
    "confidence": "medium",
    "note": "All sources describe companies linked to James Pach, but they disagree on which one is the owner: MHT Corporation says it acquired the magazine in December 2007, while Wikipedia also says Pach acquired it then through Trans-Asia Inc. The magazine's own pages list Diplomat Media Inc. and Trans-Asia Inc. No shareholding record was found. The outlet's pages block automated access and MHT's page returned an error, so both were read as search excerpts."
+  },
+  "timesnow": {
+   "short": "Times Group, Jain family",
+   "name": "Times Now",
+   "owner_company": "Times Horizon Private Limited (Times Network), demerged from Bennett, Coleman & Co. Ltd",
+   "controlled_by": "The Sahu Jain family, owners of Bennett, Coleman & Co. Ltd (BCCL, the Times Group). The NCLT Mumbai bench approved a scheme on 19 November 2025 that moves BCCL's non-publishing businesses, television broadcasting among them, into Times Horizon Private Limited (THPL), whose shareholding is to mirror BCCL's; a preferential issue then gives a group of 'specified shareholders' led by Sanmati Properties 50.05% of the voting rights. TRAI's list of pay channels as on 31 August 2026 names Times Horizon Private Limited as the broadcaster of Times Now. Reports of the brothers' May 2023 split put Times Now with Vineet Jain and print with Samir Jain.",
+   "funding_type": "conglomerate",
+   "other_interests": "On Vineet Jain's side of the reported 2023 split: Radio Mirchi, Times Music, Femina, Bennett University and Times OOH. The Times of India and the other print titles went to Samir Jain.",
+   "political_link": null,
+   "sources": [
+    "https://www.trai.gov.in/sites/default/files/2026-09/MRP_02092026.pdf",
+    "https://www.indiantelevision.com/mam/print/nclt-says-yes-to-times-group-proposal-to-tear-itself-in-half-251121",
+    "https://www.livelaw.in/amp/corporate-law/nclt-approves-times-groups-plan-to-hive-off-non-publishing-businesses-into-new-company-310608",
+    "https://www.newsdrum.in/business/exclusive-picture-details-of-times-group-split-between-sameer-and-vineet-jain",
+    "https://indiantelevision.com/news-headline/times-group-splits-jain-brothers-finalise-separation/",
+    "https://caravanmagazine.in/media/untangling-jain-brothers-empire",
+    "http://india.mom-gmr.org/en/media/detail/outlet/times-now/"
+   ],
+   "as_of": 2026,
+   "confidence": "medium",
+   "note": "No source found names the members of THPL's 50.05% voting group, and none says Vineet Jain personally controls THPL; that is inferred from reports of the 2023 split. Caravan (December 2023) reported that an internal BCCL email called those reports 'speculative and incorrect'. The Media Ownership Monitor's 2018 figures predate the demerger. The scheme's appointed date was 1 April 2026."
+  },
+  "abplive": {
+   "short": "Sarkar family (ABP Group)",
+   "name": "ABP News / ABP Live",
+   "owner_company": "ABP Network Pvt. Ltd. (ABP News Network Pvt Ltd in older sources), 100% owned by ABP Private Limited",
+   "controlled_by": "The Sarkar family. Aveek, Arup, Shithi and Atideb Sarkar each hold 19.5% of ABP Private Limited, and the remaining 21.9% belongs to ABP Holdings Pvt Ltd, which the same four own equally (MCA filings for 2016-17, compiled by the Media Ownership Monitor and repeated by Newslaundry in July 2021). Atideb Sarkar was named chief editor and publisher of ABP Pvt Ltd in July 2021.",
+   "funding_type": "family-business",
+   "other_interests": "The same group publishes the Anandabazar Patrika and The Telegraph newspapers; its other businesses are mostly media.",
+   "political_link": null,
+   "sources": [
+    "http://india.mom-gmr.org/en/media/detail/outlet/abp-news/",
+    "http://india.mom-gmr.org/en/owners/individual-owners/detail/owner/owner/show/the-sarkar-family/",
+    "https://www.newslaundry.com/2021/07/31/with-atideb-sarkar-abp-group-gives-india-her-youngest-media-baron",
+    "https://www.afaqs.com/news/media/abp-news-network-is-now-abp-network",
+    "https://trai.gov.in/sites/default/files/2026-09/FTA_02092026.pdf"
+   ],
+   "as_of": 2021,
+   "confidence": "medium",
+   "note": "Shareholding comes from 2016-17 filings repeated in 2021; no newer filing was found. TRAI's free-to-air list as on 31 August 2026 names ABP Network Pvt. Ltd. as the permission holder for ABP News. That this is the legally renamed ABP News Network Pvt Ltd has not been checked against MCA records."
+  },
+  "indiatvnews": {
+   "short": "Founders Rajat Sharma & Ritu Dhawan",
+   "name": "India TV",
+   "owner_company": "Independent News Service Private Limited",
+   "controlled_by": "The founders, Rajat Sharma (chairman and editor-in-chief) and Ritu Dhawan (managing director), held 61.7% of Independent News Service directly and through Independent Media Pvt Ltd, including 29.60% each directly (MCA data compiled by the Media Ownership Monitor, 2018-19). Other holders then: Nextwave Televentures 23.08%, Milestone Tradelinks 12.62%, CV Global Holdings 2.30%.",
+   "funding_type": "independent-company",
+   "other_interests": "Real-estate companies (Knowledge Tree Infrastructure, Independent Infrastructure) and India TV & Film Academy, per the Media Ownership Monitor (2018).",
+   "political_link": null,
+   "sources": [
+    "http://india.mom-gmr.org/en/media/detail/outlet/india-tv/",
+    "http://india.mom-gmr.org/en/owners/companies/detail/company/company/show/independent-news-service/",
+    "http://india.mom-gmr.org/en/owners/individual-owners/detail/owner/owner/show/the-sharma-family/",
+    "https://indiantelevision.com/news-headline/shyam-equities-takes-20-stake-in-rajat-sharmas-ins-for-rs-1-billion/",
+    "https://trai.gov.in/sites/default/files/2026-09/FTA_02092026.pdf"
+   ],
+   "as_of": 2018,
+   "confidence": "low",
+   "note": "Shareholding is from 2018 and no newer filing was found. The Media Ownership Monitor also gives a 52.2% direct stake, which does not match its own 29.60% + 29.60%. Outside investors have changed before (FUSE+Media around 2005, Shyam Equities reported in 2006). TRAI's free-to-air list as on 31 August 2026 still names Independent News Service Pvt. Ltd as permission holder for India TV. No source found gives the owners a party post or public office."
+  },
+  "newsx": {
+   "short": "Kartikeya Sharma MP, iTV Network",
+   "name": "NewsX",
+   "owner_company": "Direct News Private Limited (earlier INX News Private Limited), part of iTV Network",
+   "controlled_by": "Kartikeya Sharma, founder and chairman of iTV Network. Newslaundry (16 August 2022), reading company filings, reports that Indi Media Company Pvt Ltd holds 99.68% of Direct News and Sharma 99.9% of Indi Media, and estimates his indirect stake in the group holding company, Information TV Pvt Ltd, at over 77.6%. The ITV Group bought NewsX in 2012.",
+   "funding_type": "family-business",
+   "other_interests": "The family's Piccadilly Group (hotels) and ProSportify (sports leagues), per Newslaundry 2022. Sister channels include India News.",
+   "political_link": "Kartikeya Sharma has been a Rajya Sabha MP from Haryana since August 2022, elected as an independent backed by the BJP. His mother, Shakti Rani Sharma, has been the BJP MLA for Kalka, Haryana, since October 2024. His father, Venod Sharma, is a former Union minister and was a Haryana Congress leader.",
+   "sources": [
+    "https://www.newslaundry.com/2022/08/16/who-owns-your-media-welcome-to-itv-network-one-of-indias-youngest-and-fastest-expanding-media-players",
+    "https://indiantelevision.com/television/tv-channels/news-broadcasting/karthikeya-sharmas-itv-media-snaps-up-news-x-120716",
+    "https://www.trai.gov.in/sites/default/files/2026-09/MIB_02092026.pdf",
+    "https://prsindia.org/mptrack/rajya-sabha/kartikeya-sharma",
+    "https://www.thequint.com/news/politics/rajya-sabha-polls-congress-down-in-haryana-ajay-maken-loses-to-bjp-backed-media-baron",
+    "https://prsindia.org/mlatrack/shakti-rani-sharma",
+    "https://www.newsx.com/about-us/"
+   ],
+   "as_of": 2022,
+   "confidence": "medium",
+   "note": "The stake chain dates from August 2022; no later filing was found. Newslaundry names both Information TV Pvt Ltd and Direct News as holding NewsX. The Information and Broadcasting Ministry's list of permitted broadcasters (as on 31 August 2026) lists DIRECT NEWS PRIVATE LIMITED (earlier INX NEWS PRIVATE LIMITED). Trade reports date the purchase to July 2012."
+  },
+  "ddnews": {
+   "short": "Government of India (Prasar Bharati)",
+   "name": "DD News",
+   "owner_company": "Prasar Bharati (Broadcasting Corporation of India)",
+   "controlled_by": "The Union government, through a statutory corporation set up under the Prasar Bharati Act, 1990, in existence since 23 November 1997. The President of India appoints its chairman and most members on the recommendation of a committee chaired by the Chairman of the Rajya Sabha. The Ministry of Information and Broadcasting announced Prasoon Joshi's appointment as chairman on 2 May 2026.",
+   "funding_type": "public-broadcaster",
+   "other_interests": "Prasar Bharati also runs Doordarshan's other channels (including DD India) and All India Radio (Akashvani).",
+   "political_link": "State-owned: the public broadcaster of the Government of India.",
+   "sources": [
+    "https://prasarbharati.gov.in/prasar-bharati-act/",
+    "https://mib.gov.in/en/ministry/organizations/prasar-bharati",
+    "https://prasarbharati.gov.in/dd-news/",
+    "https://www.newsonair.gov.in/communications-expert-prasoon-joshi-appointed-chairman-of-prasar-bharati/",
+    "http://india.mom-gmr.org/en/media/detail/outlet/dd-news/"
+   ],
+   "as_of": 2026,
+   "confidence": "high",
+   "note": "Under the Act, the central government may fund Prasar Bharati through licence-fee proceeds, grants, equity or loans after Parliament appropriates the money; budget figures were not checked."
   }
  },
  "gov_print_ads": {

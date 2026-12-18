@@ -33,13 +33,15 @@ NO_MATCH = 0.72     # below this, no Indian headline is close enough to call the
 IST = timezone(timedelta(hours=5, minutes=30))
 
 SECTIONS = {
-    "India": "india india-news city cities politics elections karnataka tamil-nadu kerala delhi mumbai judiciary governance national news-updates india-today-insight telangana-news tamil-nadu-news kolkata-news",
+    "India": "india india-news city cities politics elections karnataka tamil-nadu kerala delhi mumbai judiciary governance national news-updates india-today-insight telangana-news tamil-nadu-news kolkata-news "
+             "regionals crime west-bengal uttar-pradesh bihar haryana telangana chhattisgarh bengaluru maharashtra rajasthan madhya-pradesh punjab gujarat assam jharkhand odisha andhra-pradesh",
     "World": "world world-news global-news us-news diplomacy international",
-    "Business": "business business-news economy markets money companies budget",
-    "Technology": "technology tech sci-tech science artificial-intelligence gadgets",
+    "Business": "business business-news economy markets money companies budget business-economy",
+    "Technology": "technology tech sci-tech science artificial-intelligence gadgets technology-science tech-and-auto",
     None: "sport sports cricket football entertainment movies tv etimes web-series bollywood lifestyle life-style life-and-style astrology horoscopes "
           "horoscope food travel fashion viral trending trending-news offbeat photogallery photos education education-today education-career jobs "
-          "brandit brandstudio dhbrandpr dhbrandspot genesis initiatives info sponsored magazine feature health",
+          "brandit brandstudio dhbrandpr dhbrandspot genesis initiatives info sponsored magazine feature health "
+          "entertainment-news hollywood auto spiritual religion astro videos brand-wire bl-news",
 }
 TOPIC_OF = {s: topic for topic, names in SECTIONS.items() for s in names.split()}
 INDIA = re.compile(r"\b(Indian?s?|Modi|Delhi|Mumbai|Kashmir|Bengal|Punjab|Assam|Manipur|Kerala|Keralam|Tamil|Gujarat|Hindus?|BJP|Adani|Gandhi)\b")
@@ -124,6 +126,7 @@ def build():
     outlets, owners, store = read("outlets.json"), read("ownership.json")["outlets"], load()
     for oid, o in outlets.items():
         o["id"], o["owner"], o["partial"] = oid, owners[oid], o.get("partial", False)
+        o["kind"] = o.get("kind", "abroad")      # paper, tv or web for Indian outlets
     foreign = {oid for oid, o in outlets.items() if o["side"] == "international"}
     usable = lambda rs: [{**r, "title": blind(r["title"])} for r in rs if not DIGEST.search(r["title"])]
     recent = window(store, HOURS)

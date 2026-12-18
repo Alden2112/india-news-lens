@@ -63,7 +63,10 @@ def get(url, robots):
     if host not in robots:
         rules = RobotFileParser()
         resp = requests.get(f"https://{host}/robots.txt", headers=HEADERS, timeout=30)
-        rules.parse(resp.text.splitlines() if resp.ok else [])
+        if resp.status_code in (401, 403):      # refusing even robots.txt means: don't read this site
+            rules.disallow_all = True
+        else:
+            rules.parse(resp.text.splitlines() if resp.ok else [])
         robots[host] = rules
     for agent in (AGENT, "Claude-User"):
         if not robots[host].can_fetch(agent, url):
