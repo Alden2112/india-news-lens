@@ -13,3 +13,7 @@ public/
 # labellers' files hold initials and political leaning: never publish them
 labels/*
 !labels/.gitkeep
+
+# the timer's local files
+timer/.wrangler/
+timer/.dev.vars

@@ -1,4 +1,5 @@
-# Collects headlines every three hours, rebuilds the page and publishes it.
+# Collects headlines, rebuilds the page and publishes it. A Cloudflare timer (timer/) starts it every three hours,
+# because GitHub's own schedule often skips runs; the schedule below is a once-a-day fallback.
 #
 # Settings > Secrets and variables > Actions:
 #   variable PUBLISH_SITE = true         turns publishing on
@@ -8,7 +9,7 @@
 name: Update the page
 on:
   schedule:
-    - cron: "20 */3 * * *"
+    - cron: "47 2 * * *"      # fallback only: 8:17 am India time
   workflow_dispatch:
 permissions:
   contents: read

@@ -42,7 +42,8 @@ That is all it needs: stories are grouped and sorted automatically, with no labe
 each story and every outlet's headline. It has no lean scores, on purpose. Ownership is hidden until a person has
 checked `ownership.json` against its sources; then set `SHOW_OWNERS = True` in `build_site.py`.
 
-The workflow in `.github/workflows/site.yml` refreshes the page every three hours and can publish it free in two places.
+The workflow in `.github/workflows/site.yml` refreshes the page and can publish it free in two places. A small Cloudflare
+timer starts it every three hours, because GitHub's own schedule often skips runs; see [timer/README.md](timer/README.md).
 The settings it needs are listed at the top of that file:
 
 - **GitHub Pages:** set **Settings > Pages > Source** to **GitHub Actions**, then add the variable `PUBLISH_SITE` = `true`.

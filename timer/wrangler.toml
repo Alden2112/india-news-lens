@@ -1,0 +1,8 @@
+name = "india-news-lens-timer"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false      # no web address: nothing can call it from outside
+preview_urls = false
+
+[triggers]
+crons = ["20 */3 * * *"]  # every three hours, at 20 past (UTC)
