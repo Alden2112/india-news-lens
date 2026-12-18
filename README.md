@@ -1,6 +1,6 @@
 # India News Lens
 
-**Live page:** https://alden2112.github.io/india-news-lens/
+**Live page:** https://newslens.aldenv.online/
 
 See how different news outlets headline the same Indian political story: who ran it, whether
 the headline makes the government look better or worse, and who owns the outlet. Indian and
