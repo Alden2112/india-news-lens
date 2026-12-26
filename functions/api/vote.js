@@ -1,9 +1,10 @@
 // POST /api/vote: a reader agrees or disagrees with a headline's experimental lean label.
 // Needs the D1 binding DB and the secret VOTE_SALT, set in the Cloudflare Pages project's settings.
-import { LABELS, VOICES, ensureSchema, hmacHex, reply } from "../../lib/votes.js";
+import { LABELS, VOICES, ensureSchema, hmacHex, network, reply } from "../../lib/votes.js";
 
 const SITES = ["newslens.aldenv.online", "india-news-lens.pages.dev", "localhost", "127.0.0.1"];
 const PER_HOUR = 60;
+
 
 export async function onRequestPost({ request, env }) {
   const missing = ["DB", "VOTE_SALT"].filter((name) => !env[name]);   // names only, never values
@@ -28,7 +29,7 @@ export async function onRequestPost({ request, env }) {
 
   const now = new Date();
   const day = now.toISOString().slice(0, 10);
-  const visitor = await hmacHex(env.VOTE_SALT, `${day}|${request.headers.get("CF-Connecting-IP") || ""}`);
+  const visitor = await hmacHex(env.VOTE_SALT, `${day}|${network(request.headers.get("CF-Connecting-IP") || "")}`);
   await ensureSchema(env.DB);
   const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM votes WHERE visitor = ? AND at > ?")
     .bind(visitor, new Date(now.getTime() - 3600e3).toISOString()).first("n");
@@ -37,5 +38,8 @@ export async function onRequestPost({ request, env }) {
   await env.DB.prepare(
     "INSERT OR IGNORE INTO votes (day, at, visitor, h, label, voice, model, codebook, vote, should) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
   ).bind(day, now.toISOString(), visitor, b.h, b.label, b.voice, shown.model, shown.codebook, b.vote, b.should ?? null).run();
+  if (Math.random() < 0.05) {   // codes are only needed to stop repeat votes: erase them after two days
+    await env.DB.prepare("UPDATE votes SET visitor = '' WHERE visitor <> '' AND day < ?").bind(new Date(now.getTime() - 2 * 864e5).toISOString().slice(0, 10)).run();
+  }
   return reply({ ok: true });
 }

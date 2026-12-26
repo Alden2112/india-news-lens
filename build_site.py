@@ -179,7 +179,8 @@ def headers(html):
     policy = (f"default-src 'none'; script-src {hashes}; connect-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
               "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
     return (f"/*\n  Content-Security-Policy: {policy}\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n"
-            "  Permissions-Policy: camera=(), microphone=(), geolocation=()\n")
+            "  Permissions-Policy: camera=(), microphone=(), geolocation=()\n"
+            "  ! Access-Control-Allow-Origin\n")      # Cloudflare adds "*" by default: other sites shouldn't read the page's data
 
 
 AI_CRAWLERS = ["GPTBot", "ClaudeBot", "anthropic-ai", "CCBot", "Google-Extended", "Applebot-Extended", "Bytespider",
