@@ -2,6 +2,7 @@
 {% macro side(s, where, name) %}<div><h4>{{ name }}</h4><ul>
 {% for c in s.cells if c.outlet.side == where and c.heads %}<li><p class="who"><b>{{ c.outlet.name }}</b>{% if c.outlet.kind == "tv" %} <em class="tv">TV</em>{% endif %}{% if show_owners %} {{ c.outlet.owner.short }}{% endif %}</p>
 <a href="{{ c.heads[0].url }}" target="_blank" rel="noopener noreferrer">{{ c.heads[0].title }}</a>
+{% set l = c.heads[0].lean %}{% if show_lean and l %}<div class="lean" data-h="{{ l.key }}" data-l="{{ l.label }}" data-v="{{ l.voice }}"><p><em class="xp">Experimental</em> <span class="lab">{{ "Makes the government look good" if l.label == "favourable" else "Makes the government look bad" if l.label == "critical" else "Neutral about the government" }}</span>{% if l.voice == "quoted" %} by quoting someone{% elif l.voice == "outlet" %} in its own words{% endif %}{% if l.checked %}, checked by a person{% endif %}</p><p class="vote"><span>Is this label right?</span><button type="button" data-a="agree">Yes</button><button type="button" data-a="disagree" aria-expanded="false">No</button></p><p class="should" hidden><span>It should be:</span>{% for x in ["favourable", "critical", "neutral"] if x != l.label %}<button type="button" data-s="{{ x }}">{{ x|capitalize }}</button>{% endfor %}</p></div>{% endif %}
 {% if c.heads|length > 1 %}<details class="more"><summary>{{ c.heads|length - 1 }} more from {{ c.outlet.name }}</summary>{% for h in c.heads[1:] %}<a href="{{ h.url }}" target="_blank" rel="noopener noreferrer">{{ h.title }}</a>{% endfor %}</details>{% endif %}</li>
 {% endfor %}</ul>
 {% set missing = s.cells|selectattr("outlet.side", "equalto", where)|rejectattr("heads")|map(attribute="outlet")|list %}{% set off = missing|selectattr("down")|map(attribute="name")|list %}{% set missing = missing|rejectattr("down")|list %}
@@ -35,6 +36,9 @@ h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05}.top p{color:#e2d2e5;max-wi
 .stand b{font-weight:800;font-size:15px;line-height:1.2}.stand small{display:block;font-size:13px;font-weight:400;color:#65566a}.stand span{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 .stand .far{background:var(--slip)}.stand .gap{background:none;border:1.5px dashed #8a6490;color:#d9c5dd}.stand .gap small,.stand .gap span{color:#c3aac8;font-weight:400}
 .hint{margin-top:14px;color:#e2d2e5;font-size:15px}.tv{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;border:1.5px solid currentColor;border-radius:2px;padding:0 4px;margin-left:3px;vertical-align:1px;white-space:nowrap}
+.lean{margin-top:8px;font-size:14px;color:var(--soft)}.lean p{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:4px}.lab{color:var(--ink);font-weight:600}
+.lean button{min-height:32px;padding:0 12px;font-size:14px;border-radius:16px}.leanline{font-size:14px;color:var(--soft);margin-top:6px}
+.xp{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border:1.5px solid currentColor;border-radius:2px;padding:0 4px}
 .chip{display:inline-block;width:13px;height:13px;border-radius:2px;background:var(--slip);vertical-align:-1px;margin-right:6px}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 8px}
 button,input{font:inherit;color:inherit;min-height:44px;border:1.5px solid var(--line);background:none;border-radius:22px;padding:0 18px}button{cursor:pointer}button:hover{border-color:var(--hot)}
@@ -69,11 +73,12 @@ table{font-size:15px}thead{display:none}tr{display:grid;padding:12px 0;border-to
 <main>
 <section class="band" id="stories"><div class="in"><h2>Compare every story</h2>
 <p class="soft">{{ stories|length }} stories that at least three outlets covered, most widely covered first. Open one to see each outlet's headline.</p>
+{% if show_lean %}<p class="soft">In India and Business stories, each outlet's main headline has an <em class="xp">experimental</em> label: does the headline make the central government look good, bad or neither? An AI model sets it and can be wrong, so tell us when you disagree.</p>{% endif %}
 <div class="tools" role="group" aria-label="Filter stories"><button data-t="" aria-pressed="true">All</button>{% for t in topics %}<button data-t="{{ t }}" aria-pressed="false">{{ t }}</button>{% endfor %}
 <button id="far" aria-pressed="false">Also covered abroad</button><input id="find" type="search" placeholder="Search headlines" aria-label="Search headlines"></div>
 <p class="soft" id="count" aria-live="polite" style="margin-bottom:14px">Each mark is one outlet: newspapers, then TV channels, then news websites. Pink marks are international.</p>
 {% for s in stories %}<details class="story" data-t="{{ s.topic }}" {% if s.abroad %}data-far{% endif %} {% if loop.index == 2 %}open{% endif %}><summary><div><h3>{{ s.head.title }}</h3><p class="by">{{ s.by }}'s headline. {{ s.topic }}, latest {{ s.latest|clock }}</p></div>
-<div><p class="seen"><span>{{ s.n }} of {{ n_up }} outlets</span>{% if s.abroad %}<u>{{ s.abroad }} abroad</u>{% endif %}</p>{{ ticks(s) }}</div></summary>
+<div><p class="seen"><span>{{ s.n }} of {{ n_up }} outlets</span>{% if s.abroad %}<u>{{ s.abroad }} abroad</u>{% endif %}</p>{{ ticks(s) }}{% if show_lean and s.lean %}<p class="leanline">Experimental lean: {{ s.lean.favourable }} favourable, {{ s.lean.critical }} critical, {{ s.lean.neutral }} neutral</p>{% endif %}</div></summary>
 <div class="both">{{ side(s, "india", "In India") }}{{ side(s, "international", "Abroad") }}</div></details>
 {% endfor %}<p id="empty" class="soft" hidden style="padding:24px 0">No stories match. Try another topic or a shorter search.</p></div></section>
 
@@ -90,7 +95,9 @@ table{font-size:15px}thead{display:none}tr{display:grid;padding:12px 0;border-to
 <div><h3>Where headlines come from</h3><p>Public feeds and news listings of {{ n_india }} Indian and {{ n_abroad }} international outlets. {% for kind, label in [("paper", "Newspapers"), ("tv", "TV channels"), ("web", "News websites"), ("abroad", "International")] %}{{ label }}: {{ outlets|selectattr("kind", "equalto", kind)|map(attribute="name")|join(", ") }}. {% endfor %}For TV channels we read the headlines on their websites, not what is said on air. This page read {{ "{:,}".format(n_read) }} headlines. We skip sites that don't allow it, which is why some well-known names are missing.</p></div>
 <div><h3>How stories are matched</h3><p>A program groups headlines with similar meaning. It sometimes splits one story in two or joins two that are only related. Sport, film and horoscopes are left out.</p></div>
 <div><h3>What "no headline found" means</h3><p>It wasn't in the listings we could read in this period. The outlet may have covered it earlier, later, or in words we didn't match. We only see part of what {{ outlets|selectattr("partial")|map(attribute="name")|join(" and ") }} publish.</p></div>
-<div><h3>No bias scores</h3><p>We don't rate outlets here. We're testing a way to measure how headlines lean, and won't publish scores until people with different politics agree with them.</p></div>
+{% if show_lean %}<div><h3>Experimental lean labels</h3><p>Claude, an AI model made by Anthropic, labels each main headline in India and Business stories with <a href="{{ repo }}/blob/main/RUBRIC.md">published rules</a>: does the headline alone make the central government look good, bad or neither? Outlet names are removed first. It judges wording, not whether a story is true. We are still testing the labels against outside data, and they can be wrong. We don't score or rank outlets.</p></div>
+<div><h3>Your votes</h3><p>Voting needs no account and sets no cookies. To stop repeat voting we keep a scrambled code made from your connection; it changes every day and can't be turned back into your address. Your browser remembers which labels you voted on, on your device only. We read disputed labels by hand and correct them. Votes never change a label automatically.</p></div>
+{% else %}<div><h3>No bias scores</h3><p>We don't rate outlets here. We're testing a way to measure how headlines lean, and won't publish scores until people with different politics agree with them.</p></div>{% endif %}
 {% if down %}<div><h3>Missing from this update</h3><p>{{ down|join(" and ") }} didn't let us read {{ "its" if down|length == 1 else "their" }} headlines this time. That says nothing about what {{ "it" if down|length == 1 else "they" }} covered, so {{ "it isn't" if down|length == 1 else "they aren't" }} counted in any total.</p></div>{% endif %}
 </div></div></section></main>
 
@@ -98,10 +105,17 @@ table{font-size:15px}thead{display:none}tr{display:grid;padding:12px 0;border-to
 
 <script>{
 const all=[...document.querySelectorAll(".story")],$=i=>document.getElementById(i),tabs=[...document.querySelectorAll("[data-t]:is(button)")];
-let topic="",far=false;const text=new Map(all.map(s=>[s,s.textContent.toLowerCase()]));
+let topic="",far=false;const text=new Map(all.map(s=>[s,[...s.querySelectorAll("h3,.both a")].map(e=>e.textContent).join(" ").toLowerCase()]));
 const show=()=>{const q=$("find").value.trim().toLowerCase();let n=0;for(const s of all){const ok=(!topic||s.dataset.t===topic)&&(!far||"far" in s.dataset)&&(!q||text.get(s).includes(q));s.hidden=!ok;n+=ok}
 $("empty").hidden=n>0;$("count").textContent=(topic||far||q?`Showing ${n} of ${all.length}. `:"")+"Each mark is one outlet: newspapers, then TV channels, then news websites. Pink marks are international."};
 for(const b of tabs)b.onclick=()=>{topic=b.dataset.t;for(const x of tabs)x.setAttribute("aria-pressed",x===b);show()};
 $("far").onclick=e=>{far=!far;e.currentTarget.setAttribute("aria-pressed",far);show()};$("find").oninput=show;
 const h=Math.floor((Date.now()-Date.parse("{{ updated_iso }}"))/36e5);if(h>=12&&$("stale"))$("stale").textContent=` That was ${h} hours ago.`;
+const vote=async(box,v,should)=>{const p=box.querySelector(".vote");box.querySelector(".should").hidden=true;p.textContent="Sending...";let msg="Thanks, noted.";
+try{const r=await fetch("/api/vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({h:box.dataset.h,label:box.dataset.l,voice:box.dataset.v,vote:v,should:should||null})});
+if(r.status==429)msg="Too many votes from here. Try again later.";else if(r.status==409)msg="This label has changed. Reload the page.";else if(!r.ok)msg="Couldn't record that right now."}catch(e){msg="Couldn't record that right now."}
+p.textContent=msg;if(msg.startsWith("Thanks"))try{localStorage.setItem("lean:"+box.dataset.h,"1")}catch(e){}};
+document.addEventListener("click",e=>{const b=e.target.closest(".lean button");if(!b)return;const box=b.closest(".lean");
+if(b.dataset.a==="agree")vote(box,"agree");else if(b.dataset.a==="disagree"){b.setAttribute("aria-expanded","true");const q=box.querySelector(".should");q.hidden=false;q.querySelector("button").focus()}else if(b.dataset.s)vote(box,"disagree",b.dataset.s)});
+try{for(const box of document.querySelectorAll(".lean"))if(localStorage.getItem("lean:"+box.dataset.h))box.querySelector(".vote").textContent="You gave your view on this label."}catch(e){}
 }</script></body></html>

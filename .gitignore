@@ -17,3 +17,4 @@ labels/*
 # the timer's local files
 timer/.wrangler/
 timer/.dev.vars
+.wrangler/

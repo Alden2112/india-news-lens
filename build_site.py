@@ -1,7 +1,8 @@
 """Build public/index.html, the page people read. Needs no labels and no hand-picked stories.
 
-It shows who covered each story and how they headlined it. It does not show lean scores:
-those stay off the public page until agreement.py gives a pass.
+It shows who covered each story and how they headlined it. In India and Business stories, each outlet's main
+headline carries an experimental lean label from lean.py, with buttons for readers to agree or disagree. It never
+scores or ranks outlets.
 """
 import base64
 import hashlib
@@ -15,6 +16,7 @@ import numpy as np
 from jinja2 import Environment, FileSystemLoader
 from sklearn.cluster import AgglomerativeClustering
 
+import lean
 from cluster import components, embed, split, window
 from collect import ROOT, load
 from make_batch import blind
@@ -23,6 +25,7 @@ from match import DIGEST
 REPO_URL = "https://github.com/Alden2112/india-news-lens"
 CONTACT = REPO_URL + "/issues/new"     # where readers report mistakes
 SHOW_OWNERS = False                    # set to True once a person has checked ownership.json against its sources
+SHOW_LEAN = True                       # experimental lean labels and the agree/disagree buttons
 
 HOURS = 36          # how far back the page looks
 MIN_OUTLETS = 3     # a story needs this many outlets to be listed
@@ -155,6 +158,7 @@ def build():
                         "n": len(seen), "abroad": len(seen & foreign), "latest": max(r["published"] for r in members)})
     stories.sort(key=lambda s: (s["n"], s["latest"]), reverse=True)
     stories = stories[:MAX_STORIES]
+    shown = lean.label_stories(stories) if SHOW_LEAN else {}
     lead = next((s for s in stories if s["topic"] in ("India", "Business")), stories[0] if stories else None)
 
     wide = usable(r for r in window(store) if r["outlet"] not in down)                                      # look back further before saying nothing was found
@@ -165,13 +169,14 @@ def build():
             "read": Counter(r["outlet"] for r in rows), "n_read": len(rows), "hours": HOURS,
             "n_india": len(set(outlets) - foreign - down), "n_abroad": len(foreign - down), "n_up": len(outlets) - len(down),
             "down": [outlets[o]["name"] for o in outlets if o in down],
-            "updated": clock(updated), "updated_iso": updated, "repo": REPO_URL, "contact": CONTACT, "show_owners": SHOW_OWNERS}
+            "updated": clock(updated), "updated_iso": updated, "repo": REPO_URL, "contact": CONTACT, "show_owners": SHOW_OWNERS,
+            "show_lean": bool(shown), "lean_shown": shown}
 
 
 def headers(html):
     """Cloudflare Pages reads these from public/_headers. Only the page's own script may run, so nothing in a headline or link can."""
     hashes = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'" for s in re.findall(r"<script>(.*?)</script>", html, re.S))
-    policy = (f"default-src 'none'; script-src {hashes}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+    policy = (f"default-src 'none'; script-src {hashes}; connect-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
               "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
     return (f"/*\n  Content-Security-Policy: {policy}\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n"
             "  Permissions-Policy: camera=(), microphone=(), geolocation=()\n")
@@ -186,6 +191,7 @@ def main():
     html = env.get_template("site.html").render(**data)
     (out / "index.html").write_text(html, encoding="utf-8", newline="\n")      # fixed line endings, so the script matches its hash
     (out / "_headers").write_text(headers(html), encoding="utf-8", newline="\n")
+    (out / "lean.json").write_text(json.dumps(data["lean_shown"], ensure_ascii=False), encoding="utf-8")   # the vote endpoint checks votes against this
     print(f"public/index.html: {len(data['stories'])} stories from {data['n_read']} headlines, {len(data['gaps'])} reported only abroad")
     return data
 

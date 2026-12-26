@@ -51,6 +51,23 @@ The settings it needs are listed at the top of that file:
   `HOST` = `cloudflare`. If you run your own copy,
 change `REPO_URL` and `CONTACT` at the top of `build_site.py` so mistakes are reported to you.
 
+### Experimental lean labels and votes
+
+`lean.py` asks Claude whether each outlet's main headline in India and Business stories makes the central
+government look good, bad or neither, using the rules in [RUBRIC.md](RUBRIC.md). Outlet names are removed
+first, each headline is labelled once and cached in `data/lean.jsonl`, and changing the rules relabels
+everything. It needs the secret `ANTHROPIC_API_KEY`; without it the page builds with no labels.
+`LEAN_MODEL` picks the model (default `claude-opus-5-5`) and `LEAN_MAX` caps how many headlines one run labels.
+
+Readers can say whether a label is right. Votes go to `functions/api/vote.js`, a Cloudflare Pages Function,
+and are stored in a D1 database. To turn voting on, in the Pages project's settings add a D1 binding named
+`DB` and two secrets, `VOTE_SALT` and `REVIEW_TOKEN` (any long random strings). No IP address or cookie is
+stored, only a code from the connection that changes daily, to stop repeat votes.
+
+Votes never change a label by themselves. `python review_votes.py` lists the labels readers dispute most;
+a person reads each against the rules and, if it is wrong, records the fix with `--fix`, which writes
+`lean_overrides.json`. The page then marks that label as checked by a person.
+
 If you run a public news page from India, check the IT Rules 2021 first. They treat a "news aggregator" as a
 publisher with its own duties, unless it isn't run as a systematic business, professional or commercial activity.
 

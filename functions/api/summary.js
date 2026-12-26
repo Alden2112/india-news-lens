@@ -1,0 +1,18 @@
+// GET /api/summary: vote totals per headline label, for the manual review (review_votes.py).
+// Needs the secret REVIEW_TOKEN; send it as "Authorization: Bearer <token>". Returns no visitor codes.
+import { ensureSchema, reply, sameSecret } from "../../lib/votes.js";
+
+export async function onRequestGet({ request, env }) {
+  if (!env.DB || !env.REVIEW_TOKEN) return reply({ error: "Not set up." }, 503);
+  if (!(await sameSecret(request.headers.get("Authorization") || "", `Bearer ${env.REVIEW_TOKEN}`))) {
+    return reply({ error: "Not allowed." }, 401);
+  }
+  await ensureSchema(env.DB);
+  const { results } = await env.DB.prepare(
+    `SELECT h, label, voice, model, codebook, COUNT(*) AS votes, SUM(vote = 'agree') AS agree, SUM(vote = 'disagree') AS disagree,
+            SUM(should = 'favourable') AS to_favourable, SUM(should = 'critical') AS to_critical, SUM(should = 'neutral') AS to_neutral,
+            MIN(day) AS first_day, MAX(day) AS last_day
+     FROM votes GROUP BY h, label, voice, model, codebook ORDER BY disagree DESC, votes DESC LIMIT 5000`,
+  ).all();
+  return reply(results);
+}
