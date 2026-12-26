@@ -71,6 +71,15 @@ Votes never change a label by themselves. `python review_votes.py` lists the lab
 a person reads each against the rules and, if it is wrong, records the fix with `--fix`, which writes
 `lean_overrides.json`. The page then marks that label as checked by a person.
 
+### Data API
+
+`/api` describes a small, read-only API for non-commercial use: `GET /api/v1/stories`, `/api/v1/stories/{id}` and
+`/api/v1/outlets`, from the current snapshot only, each outlet's main headline only, at most 50 stories a call.
+Keys are approved by hand and limited per hour (`functions/api/v1/`, `lib/api.js`). Issue and withdraw them with
+`python api_keys.py add|list|revoke`, which uses the `REVIEW_TOKEN` secret. To discourage bulk copying, the label
+and API data sit under `/private/`, which the public gets a 404 for, and `robots.txt` asks AI-training crawlers to
+stay off the site and every crawler to stay out of `/api/`.
+
 If you run a public news page from India, check the IT Rules 2021 first. They treat a "news aggregator" as a
 publisher with its own duties, unless it isn't run as a systematic business, professional or commercial activity.
 

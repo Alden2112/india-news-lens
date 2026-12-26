@@ -182,16 +182,84 @@ def headers(html):
             "  Permissions-Policy: camera=(), microphone=(), geolocation=()\n")
 
 
+AI_CRAWLERS = ["GPTBot", "ClaudeBot", "anthropic-ai", "CCBot", "Google-Extended", "Applebot-Extended", "Bytespider",
+               "meta-externalagent", "cohere-ai", "cohere-training-data-crawler", "Diffbot", "PerplexityBot", "Amazonbot",
+               "Omgilibot", "Timpibot", "ImagesiftBot"]
+NOT_FOUND = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+             '<meta name="robots" content="noindex"><title>Not found · India News Lens</title></head>'
+             '<body style="font:18px/1.6 system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:0 20px">'
+             '<h1>Nothing here</h1><p><a href="/">Go to today\'s stories</a> or read <a href="/api">about the data API</a>.</p></body></html>')
+
+
+def page_data(d):
+    """What the page's script (templates/compare.html) reads."""
+    return {
+        "updated": d["updated"], "updated_iso": d["updated_iso"], "hours": d["hours"], "n_read": d["n_read"],
+        "n_up": d["n_up"], "down": d["down"], "topics": d["topics"], "repo": d["repo"], "contact": d["contact"],
+        "outlets": [{k: o[k] for k in ("id", "name", "side", "kind", "partial", "down")} for o in d["outlets"]],
+        "stories": [{"topic": s["topic"], "headline": s["head"]["title"], "by": s["by"], "n": s["n"], "abroad": s["abroad"],
+                     "latest": s["latest"], "lean": s["lean"],
+                     "cells": [{"outlet": c["outlet"]["id"], "heads": [{k: h.get(k) for k in ("title", "url", "published", "lean")} for h in c["heads"]]}
+                               for c in s["cells"]]} for s in d["stories"]],
+        "gaps": [{"outlet": g["row"]["outlet"], "title": g["row"]["title"], "url": g["row"]["url"], "published": g["row"]["published"],
+                  "nearest": {"outlet": g["nearest"]["outlet"], "title": g["nearest"]["title"], "url": g["nearest"]["url"]}} for g in d["gaps"]],
+    }
+
+
+def api_data(d):
+    """What the data API serves: only the current snapshot, and only each outlet's main headline."""
+    stories, ids = [], set()
+    for s in d["stories"]:
+        heads, missing = [], {"not_found": [], "cannot_tell": [], "unreadable": []}
+        for c in s["cells"]:
+            o = c["outlet"]
+            if c["heads"]:
+                h = c["heads"][0]
+                item = {"outlet": o["id"], "title": h["title"], "url": h["url"], "published": h["published"]}
+                if h.get("lean"):
+                    item["lean"] = {"label": h["lean"]["label"], "voice": h["lean"]["voice"], "reason": h["lean"]["why"],
+                                    "checked_by_person": h["lean"]["checked"], "experimental": True}
+                heads.append(item)
+            else:
+                missing["unreadable" if o["down"] else "cannot_tell" if o["partial"] else "not_found"].append(o["id"])
+        sid = lean.key(s["head"]["title"])[:12]
+        while sid in ids:
+            sid = lean.key(sid)[:12]
+        ids.add(sid)
+        stories.append({"id": sid, "topic": s["topic"], "headline": s["head"]["title"], "headline_outlet": s["head"]["outlet"],
+                        "outlets_covering": s["n"], "abroad": s["abroad"], "latest": s["latest"], "lean": s["lean"],
+                        "headlines": heads, **missing})
+    return {"updated": d["updated_iso"], "window_hours": d["hours"], "stories": stories,
+            "outlets": [{k: o[k] for k in ("id", "name", "side", "kind", "partial", "down")} for o in d["outlets"]]}
+
+
+def robots():
+    """Known AI-training crawlers are asked to stay off the whole site; every crawler stays out of the API and data files."""
+    return ("# India News Lens. Headlines belong to their publishers. Data for other services: /api\n\n"
+            + "".join(f"User-agent: {bot}\n" for bot in AI_CRAWLERS) + "Disallow: /\n\n"
+            + "User-agent: *\nDisallow: /api/\nDisallow: /private/\n")
+
+
 def main():
-    env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=True, trim_blocks=True, lstrip_blocks=True)
-    env.filters["clock"] = clock
     data = build()
     out = ROOT / "public"
-    out.mkdir(exist_ok=True)
-    html = env.get_template("site.html").render(**data)
+    (out / "private").mkdir(parents=True, exist_ok=True)
+    blob = json.dumps(page_data(data), ensure_ascii=False, separators=(",", ":"))
+    blob = blob.replace("</", "<\\/").replace("<!--", "\\u003c!--")       # keep the data from closing its <script> tag
+    template = (ROOT / "templates" / "compare.html").read_text(encoding="utf-8")
+    assert template.count("/*DATA*/") == 1
+    html = template.replace("/*DATA*/", blob)
     (out / "index.html").write_text(html, encoding="utf-8", newline="\n")      # fixed line endings, so the script matches its hash
     (out / "_headers").write_text(headers(html), encoding="utf-8", newline="\n")
-    (out / "lean.json").write_text(json.dumps(data["lean_shown"], ensure_ascii=False), encoding="utf-8")   # the vote endpoint checks votes against this
+    (out / "robots.txt").write_text(robots(), encoding="utf-8", newline="\n")
+    # Not served to the public (functions/private/ answers 404); the vote and API functions read them internally.
+    (out / "private" / "lean.json").write_text(json.dumps(data["lean_shown"], ensure_ascii=False), encoding="utf-8")
+    (out / "private" / "api.json").write_text(json.dumps(api_data(data), ensure_ascii=False), encoding="utf-8")
+    env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=True, trim_blocks=True, lstrip_blocks=True)
+    (out / "api.html").write_text(env.get_template("api.html").render(repo=REPO_URL, contact=CONTACT, updated=data["updated"],
+                                                                      hours=HOURS, n_stories=len(data["stories"])),
+                                  encoding="utf-8", newline="\n")
+    (out / "404.html").write_text(NOT_FOUND, encoding="utf-8", newline="\n")      # unknown addresses get a real 404, not the front page
     print(f"public/index.html: {len(data['stories'])} stories from {data['n_read']} headlines, {len(data['gaps'])} reported only abroad")
     return data
 

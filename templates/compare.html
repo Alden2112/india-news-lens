@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>India News Lens: compare how outlets word the same story</title>
+<meta name="description" content="See how 21 newspapers, TV channel websites and news sites headline the same Indian story, with the words only one or a few outlets chose highlighted.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f4f2ec;--card:#ffffff;--card2:#f8f7f3;--ink:#1b1c1e;--soft:#555a60;--rule:#e0dcd2;--ctl:#6f747b;
+  --focus:#6b2fb3;--hl:#ffe17a;--hl2:#fff1c2;--press:#1b1c1e;--press-ink:#ffffff;
+  --warn-bg:#fff0d4;--warn-ink:#4d3200;--warn-line:#9a6400;
+  /* lean bar: dataviz palette slots 1 and 2 with the gray midpoint, validated on --card */
+  --fav:#257de0;--crit:#f47230;--neu:#c2c2c2;
+  --serif:"Source Serif 4","Noto Serif Devanagari","Noto Sans Devanagari",Georgia,"Times New Roman",serif;
+  --sans:"Source Sans 3","Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#111316;--card:#1a1d21;--card2:#20242a;--ink:#ecebe6;--soft:#a9aeb6;--rule:#30353c;--ctl:#858b94;
+  --focus:#c6a6ff;--hl:#5e4a00;--hl2:#3a3214;--press:#ecebe6;--press-ink:#111316;
+  --warn-bg:#3a2a06;--warn-ink:#ffe2a8;--warn-line:#d89a2b;
+  --fav:#338ced;--crit:#e76624;--neu:#474747;
+}}
+*,*::before,*::after{box-sizing:border-box}
+*{min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-wrap:break-word}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+[hidden]{display:none!important}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.soft{color:var(--soft)}
+
+/* skip link + header */
+.skip{position:absolute;left:12px;top:-80px;z-index:10;background:var(--press);color:var(--press-ink);padding:12px 18px;border-radius:8px;font-weight:700;text-decoration:none}
+.skip:focus{top:12px}
+.site{background:var(--card);border-bottom:1px solid var(--rule)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px;padding-top:6px;padding-bottom:6px}
+.brand{font-family:var(--serif);font-weight:700;font-size:22px;text-decoration:none;margin-right:auto;display:inline-flex;align-items:center;min-height:44px}
+.brand span{background:var(--hl);border-radius:3px;padding:0 4px;margin-left:5px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.bar nav ul{display:flex;flex-wrap:wrap;gap:0 18px}
+.bar nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+.bar nav a:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* hero */
+.hero{padding:clamp(24px,4.5vw,52px) 0 clamp(20px,3vw,32px)}
+.status{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;color:var(--soft)}
+.status b{color:var(--ink)}
+.stale{display:flex;gap:10px;align-items:flex-start;margin-top:14px;background:var(--warn-bg);color:var(--warn-ink);border:1.5px solid var(--warn-line);border-radius:10px;padding:10px 14px;max-width:70ch}
+.stale svg{flex:none;margin-top:3px}
+h1{font-family:var(--serif);font-size:clamp(36px,5.6vw,64px);line-height:1.04;letter-spacing:-.018em;font-weight:700;margin:16px 0 16px;text-wrap:balance}
+h1 mark{color:inherit;background:var(--hl);border-radius:6px;padding:0 .08em;text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.lede{font-size:clamp(18px,1.7vw,20px);max-width:62ch;line-height:1.55}
+h2{font-family:var(--serif);font-size:clamp(27px,3.2vw,38px);line-height:1.12;letter-spacing:-.01em;font-weight:700;text-wrap:balance}
+.intro{max-width:68ch;margin-top:8px}
+
+/* highlight marks: weight + underline + wash, never colour alone */
+mark{background:none;color:inherit}
+.hlon mark.w1{background:var(--hl);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em;border-radius:3px;padding:0 .1em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hlon mark.w2{background:var(--hl2);text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:.2em;border-radius:3px;padding:0 .1em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.key{font-size:16px;line-height:1.6}
+.key .kt{font-weight:700}
+.key mark{margin-left:8px;white-space:nowrap}
+
+/* spot the difference */
+.spotsec{padding:0 0 clamp(28px,4vw,48px)}
+.spot{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:clamp(16px,2.6vw,30px);margin-top:16px}
+.spot-ctl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 14px;align-items:end}
+.spot-ctl.with-story{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto minmax(0,1fr)}
+.f label{display:block;font-size:15px;font-weight:700;margin-bottom:4px}
+select{width:100%;min-height:44px;border:1.5px solid var(--ctl);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;text-overflow:ellipsis}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 16px;border:1.5px solid var(--ctl);border-radius:999px;background:var(--card);color:var(--ink);font-weight:600;line-height:1.2;text-align:center}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--press);color:var(--press-ink);border-color:var(--press)}
+.btn[aria-pressed=true]::before{content:"\2713";content:"\2713" / "";font-weight:700}
+.spot-key{margin-top:16px;font-size:16px}
+.spot-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;margin-top:12px;align-items:stretch}
+.spot-card{border:1px solid var(--rule);border-radius:12px;padding:16px 18px 18px;background:var(--card2);display:flex;flex-direction:column;gap:8px}
+.who{font-weight:700;font-size:16px;line-height:1.3}
+.who .kind{font-weight:400;color:var(--soft)}
+.spot-hl{font-family:var(--serif);font-size:clamp(20px,2.1vw,25px);line-height:1.38;max-width:60ch}
+.hl{text-decoration:none}
+.hl:hover .t,.hl:focus-visible .t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.ext{font-family:var(--sans);font-size:.8em;color:var(--soft);white-space:nowrap}
+.vs{align-self:center;font-family:var(--serif);font-style:italic;font-size:20px;color:var(--soft)}
+.spot-words{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;margin-top:18px;padding-top:14px;border-top:1px solid var(--rule)}
+.spot-words dt{font-weight:700;font-size:15px}
+.spot-words dd{margin-top:2px;font-size:16px}
+
+/* toolbar + keys */
+.stories{padding:clamp(28px,4vw,48px) 0}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:20px}
+.tools .grp{display:flex;flex-wrap:wrap;gap:8px}
+.search{display:flex;flex-direction:column;flex:1 1 240px;max-width:380px}
+.search label{font-size:15px;font-weight:700;margin-bottom:4px}
+input[type=search]{min-height:44px;border:1.5px solid var(--ctl);border-radius:10px;background:var(--card);padding:0 12px;width:100%}
+input::placeholder{color:var(--soft);opacity:1}
+.btn .n{font-weight:400;opacity:1}
+.keys{margin-top:18px;border:1px solid var(--rule);border-radius:12px;background:var(--card)}
+.keys>summary{cursor:pointer;padding:12px 16px;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}
+.keys-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px;padding:4px 16px 18px}
+.keys-in h3{font-size:16px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.keys-in p,.keys-in li{font-size:15px;line-height:1.45}
+.keys-in ul{margin-top:8px;display:grid;gap:6px}
+.keys-in li{display:flex;gap:8px;align-items:center}
+.count{margin:16px 0 4px;font-size:16px;color:var(--soft)}
+
+/* coverage strip */
+.cov{display:flex;flex-wrap:wrap;gap:6px 9px}
+.cov .g{display:flex;flex-direction:column;gap:3px}
+.cov .m{display:flex;gap:3px}
+.cov i,.keys-in i{display:inline-block;flex:none;width:12px;height:12px;border:1.5px solid var(--ctl);border-radius:2px}
+.cov i.on,.keys-in i.on{background:var(--ink);border-color:var(--ink)}
+.cov .abroad i,.keys-in i.round{border-radius:50%}
+.cov i.unsure,.keys-in i.unsure{background:linear-gradient(135deg,transparent 42%,var(--ctl) 42% 58%,transparent 58%)}
+.cov i.down,.keys-in i.down{border-style:dashed;background:linear-gradient(45deg,transparent 42%,var(--ctl) 42% 58%,transparent 58%),linear-gradient(135deg,transparent 42%,var(--ctl) 42% 58%,transparent 58%)}
+.cov .lab{font-size:13px;line-height:1.2;color:var(--soft)}
+.cov-n{font-size:15px;margin-bottom:6px}
+.cov-n b{font-size:17px}
+
+/* lean swatches + bars */
+.sw{display:inline-block;flex:none;width:12px;height:12px;border-radius:3px;background:var(--neu)}
+.sw.favourable,.lb-s.favourable .lb-f,.lm-bar .favourable{background:var(--fav)}
+.sw.critical,.lb-s.critical .lb-f,.lm-bar .critical{background:var(--crit)}
+.sw.neutral,.lb-s.neutral .lb-f,.lm-bar .neutral{background:var(--neu)}
+.xp{display:inline-block;font-size:12.5px;line-height:1.3;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1.5px solid currentColor;border-radius:4px;padding:0 5px;color:var(--soft);white-space:nowrap}
+.lm{margin-top:12px}
+.lm-t,.lm-n{font-size:15px;line-height:1.4}
+.lm-n{margin-top:4px}
+.lm-bar{display:flex;gap:2px;height:8px;margin-top:6px}
+.lm-bar span{display:block;height:100%}
+.lm-bar span:first-child,.lb-s:first-child .lb-f{border-radius:4px 0 0 4px}
+.lm-bar span:last-child,.lb-s:last-child .lb-f{border-radius:0 4px 4px 0}
+.lm-bar span:only-child,.lb-s:only-child .lb-f{border-radius:4px}
+
+/* story cards */
+.list{margin-top:6px}
+.story{background:var(--card);border:1px solid var(--rule);border-radius:14px;margin-top:12px}
+.story.open{border-color:var(--ctl)}
+.s-head{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:10px 36px;padding:16px 20px 16px}
+.s-meta{font-size:15px;color:var(--soft)}
+.s-head h3{font-family:var(--serif);font-size:clamp(19px,1.9vw,23px);line-height:1.28;font-weight:600;margin-top:4px;max-width:60ch}
+.s-toggle{background:none;border:0;padding:0;margin:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.s-toggle::after{content:"";position:absolute;inset:0;border-radius:13px}
+.s-toggle:focus-visible{outline:none}
+.s-toggle:focus-visible::after{outline:3px solid var(--focus);outline-offset:-3px}
+.s-head:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
+.s-by{font-size:15px;color:var(--soft);margin-top:4px}
+.s-hint{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-weight:700;font-size:15px}
+.s-hint svg{transition:transform .15s}
+.story.open .s-hint svg{transform:rotate(180deg)}
+.story .hint-c,.story.open .hint-o{display:none}
+.story.open .hint-c{display:inline}
+.panel{border-top:1px solid var(--rule);padding:18px 20px 22px}
+.p-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px}
+.segs{display:flex;flex-wrap:wrap;gap:8px}
+.sub{font-size:15px;font-weight:700}
+.shared{margin-top:16px}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.words li{font-size:15px;border:1px solid var(--rule);background:var(--card2);border-radius:999px;padding:2px 10px}
+.words .n{color:var(--soft);margin-left:4px}
+
+/* lean box in a panel */
+.leanbox{position:relative;margin-top:16px;border:1px solid var(--rule);border-radius:12px;padding:14px 16px;background:var(--card)}
+.lb-t{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:16px}
+.lb{display:flex;gap:2px;height:28px;align-items:center;max-width:560px;margin-top:8px}
+.lb-s{height:100%;display:flex;align-items:center;cursor:pointer;min-width:6px}
+.lb-f{display:block;width:100%;height:8px;transition:height .12s}
+.lb-s:hover .lb-f,.lb-s.on .lb-f{height:14px}
+.lb-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.lb-btns .btn{gap:8px}
+.lb-btns .btn .sw{box-shadow:0 0 0 2px var(--card)}
+.lb-note{font-size:15px;margin-top:10px;max-width:72ch;color:var(--soft)}
+.lb-note a{color:var(--ink);display:inline-block;padding:2px 0}
+.tip{position:absolute;z-index:3;pointer-events:none;background:var(--press);color:var(--press-ink);font-size:14px;line-height:1.3;padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-100%)}
+.tip b{font-size:16px}
+.fstat{margin-top:14px;font-weight:600}
+
+/* headline rows */
+.grp-s{margin-top:18px}
+.grp-s h4{font-size:14px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.grp-s h4 span{letter-spacing:.02em;text-transform:none;font-weight:600}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 290px;gap:4px 22px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.nolean .row{grid-template-columns:150px minmax(0,1fr)}
+.r-who{font-weight:700;font-size:15px;line-height:1.35;padding-top:4px}
+.r-hl{font-family:var(--serif);font-size:19px;line-height:1.48;max-width:66ch}
+.more{font-family:var(--sans);font-size:15px;margin-top:4px}
+.more>summary{cursor:pointer;color:var(--soft);font-weight:600;display:inline-flex;align-items:center;min-height:32px}
+.more>summary:hover{color:var(--ink)}
+.more ul{display:grid;gap:6px;padding:4px 0 4px 12px;border-left:2px solid var(--rule)}
+.more a{font-family:var(--serif);font-size:17px;line-height:1.4}
+.none{font-size:15px;color:var(--soft);margin-top:8px}
+
+/* lean tag + vote */
+.lean{font-size:15px;line-height:1.4}
+.lean-what{display:flex;flex-wrap:wrap;gap:3px 7px;align-items:center}
+.lean-d{color:var(--soft)}.lean-why{color:var(--soft);font-style:italic;margin-top:2px}
+.vote,.should{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:6px}
+.vote .btn,.should .btn{padding:0 14px;font-size:15px}
+.vote-msg{margin-top:4px;font-weight:600}
+.vote-msg:empty{display:none}
+.vote-msg:focus{outline:none}
+.vote-msg:focus-visible{outline:3px solid var(--focus)}
+
+/* abroad + how */
+.abroad-s{padding:clamp(28px,4vw,48px) 0}
+.gap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:18px}
+.gap>div{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.gap .near{background:var(--card2)}
+.how-s{padding:clamp(28px,4vw,48px) 0 clamp(36px,5vw,64px);border-top:1px solid var(--rule)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px 44px;margin-top:22px}
+.how h3{font-size:18px;font-weight:700;margin-bottom:6px}
+.how p{max-width:68ch}
+.how p+p{margin-top:8px}
+.how a,.intro a{text-underline-offset:3px}
+footer{background:var(--card);border-top:1px solid var(--rule);padding:24px 0 32px;font-size:16px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}
+footer a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+.empty{padding:24px 0;font-size:17px}
+
+@media (max-width:1060px){
+  .s-head{grid-template-columns:minmax(0,1fr) 336px;gap:10px 24px}
+  .row,.nolean .row{grid-template-columns:140px minmax(0,1fr)}
+  .r-lean{grid-column:2}
+  .keys-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .spot-ctl.with-story{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  .spot-ctl.with-story .f-story{grid-column:1/-1}
+}
+@media (max-width:760px){
+  .s-head{grid-template-columns:minmax(0,1fr);padding:14px 16px}
+  .panel{padding:16px}
+  .row,.nolean .row{grid-template-columns:minmax(0,1fr);gap:2px}
+  .r-lean{grid-column:auto;margin-top:4px}
+  .r-who{padding-top:0}
+  .spot-ctl,.spot-ctl.with-story{grid-template-columns:minmax(0,1fr)}
+  .f-swap .btn{width:100%}
+  .spot-pair{grid-template-columns:minmax(0,1fr)}
+  .vs{justify-self:center;font-size:17px}
+  .spot-words{grid-template-columns:minmax(0,1fr)}
+  .keys-in{grid-template-columns:minmax(0,1fr)}
+  .gap{grid-template-columns:minmax(0,1fr)}
+  .search{max-width:none;flex-basis:100%}
+  .bar{gap:0 16px}
+}
+@media (max-width:420px){
+  .cov i{width:11px;height:11px}
+  .cov .m{gap:2px}
+  .cov{gap:6px 8px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media (forced-colors:active){
+  .hlon mark.w1,.hlon mark.w2{forced-color-adjust:none;background:Mark;color:MarkText}
+  .cov i.on,.keys-in i.on{background:CanvasText}
+  .sw,.lm-bar span,.lb-f{forced-color-adjust:none;border:1px solid CanvasText}
+}
+</style>
+</head>
+<body class="hlon">
+<a class="skip" href="#stories">Skip to stories</a>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="#top" id="top">India News <span>Lens</span></a>
+    <nav aria-label="Main"><ul>
+      <li><a href="#spot">Spot the difference</a></li>
+      <li><a href="#stories">All stories</a></li>
+      <li id="nav-abroad"><a href="#abroad">Reported abroad</a></li>
+      <li><a href="#how">How it works</a></li>
+    </ul></nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section class="hero" aria-labelledby="h1">
+      <div class="status">
+        <p><b>Updated <span id="upd"></span></b> India time</p>
+        <p id="readstat"></p>
+        <p id="nread"></p>
+      </div>
+      <div class="stale" id="stale" hidden role="note">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2 19 18H1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 8v4.5M10 14.6v.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <p id="stale-t"></p>
+      </div>
+      <h1 id="h1">Same story. <mark>Different words.</mark></h1>
+      <p class="lede">We read the headlines of 21 Indian and international outlets every three hours and line up the ones about the same story. Words that only one or a few outlets chose are highlighted. That is often where the framing is. Every headline is the outlet’s own, unedited, with a link to the original.</p>
+    </section>
+
+    <section class="spotsec" id="spot" aria-labelledby="spot-h">
+      <h2 id="spot-h">Spot the difference</h2>
+      <p class="intro">Pick a story and two outlets to put their headlines side by side. We start with the most widely covered India story: its most typical headline, and the headline that shares the fewest words with it.</p>
+      <div id="spot-hero"></div>
+    </section>
+  </div>
+
+  <section class="stories" id="stories" aria-labelledby="stories-h" tabindex="-1">
+    <div class="wrap">
+      <h2 id="stories-h">All stories</h2>
+      <p class="intro" id="stories-intro"></p>
+      <div class="tools" role="search" aria-label="Filter stories">
+        <div class="grp" role="group" aria-label="Topic" id="topics"></div>
+        <div class="grp" role="group" aria-label="More filters">
+          <button type="button" class="btn" id="f-far" aria-pressed="false">Also covered abroad</button>
+          <button type="button" class="btn" id="f-tilt" aria-pressed="false">Has a favourable or critical label</button>
+          <button type="button" class="btn" id="f-hl" aria-pressed="true">Highlight distinctive words</button>
+        </div>
+        <div class="search"><label for="find">Search headlines</label><input id="find" type="search" autocomplete="off" placeholder="For example: Hasina, RBI, Rahul"></div>
+      </div>
+
+      <details class="keys" id="keys" open>
+        <summary>How to read a story</summary>
+        <div class="keys-in">
+          <div>
+            <h3>Distinctive words</h3>
+            <p class="key"><span class="kt">Highlighted:</span> words only this outlet (or few outlets) used.</p>
+            <ul>
+              <li><span><mark class="w1">Bold, solid underline</mark>: only this outlet</span></li>
+              <li><span><mark class="w2">Dotted underline</mark>: a few outlets</span></li>
+            </ul>
+            <p class="soft">Small words like “the” and “to” are ignored. Headlines are never changed.</p>
+          </div>
+          <div>
+            <h3>Who covered it</h3>
+            <p>Each mark is one outlet, grouped as newspapers, TV channels’ websites, news websites and international outlets (round marks).</p>
+            <ul>
+              <li><i class="on" aria-hidden="true"></i> Headline found</li>
+              <li><i aria-hidden="true"></i> No headline found</li>
+              <li><i class="unsure" aria-hidden="true"></i> Can’t tell: we see only part of what it publishes</li>
+              <li id="key-down"><i class="down" aria-hidden="true"></i> Couldn’t be read this time</li>
+            </ul>
+          </div>
+          <div>
+            <h3><span class="xp">Experimental</span> Lean labels</h3>
+            <p>In India and Business stories, an AI model labels each Indian outlet’s main headline. The bar counts those labels for one story. It never rates an outlet.</p>
+            <ul>
+              <li><span class="sw favourable" aria-hidden="true"></span> Favourable: makes the central government look good</li>
+              <li><span class="sw neutral" aria-hidden="true"></span> Neutral</li>
+              <li><span class="sw critical" aria-hidden="true"></span> Critical: makes it look bad</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+
+      <p class="count" id="count" role="status" aria-live="polite"></p>
+      <div class="list" id="list"></div>
+      <p class="empty soft" id="empty" hidden>No stories match. Try another topic or a shorter search.</p>
+      <noscript><p class="empty">This page needs JavaScript to line up the headlines. The headline feeds it reads are listed under How it works.</p></noscript>
+    </div>
+  </section>
+
+  <section class="abroad-s" id="abroad" aria-labelledby="abroad-h">
+    <div class="wrap">
+      <h2 id="abroad-h">Reported abroad, no close match here</h2>
+      <p class="intro">International headlines about India where we found no similar headline in the Indian outlets we read. The match is automatic and can miss things, so the closest Indian headline is shown beside it. <mark class="w1">Highlighted</mark>: words one headline used and the other didn’t.</p>
+      <div id="gaps"></div>
+    </div>
+  </section>
+
+  <section class="how-s" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <h2 id="how-h">How it works</h2>
+      <div class="how">
+        <div><h3>Where the headlines come from</h3><p id="how-src"></p></div>
+        <div><h3>How stories are grouped</h3><p>A program groups headlines with similar meaning. It sometimes splits one story in two, or joins two that are only related. Sport, film and horoscopes are left out. Stories are listed by how many outlets covered them.</p></div>
+        <div><h3>How words are highlighted</h3><p>For each story we compare every outlet’s main headline with the others. We ignore small words like “the”, “to” and “after”, and treat simple forms of a word as the same (“return”, “returns”, “returning”). A word is highlighted when only that outlet used it, or only a few did: about one in six of the outlets covering the story. This is done in your browser. It shows word choice, not whether a headline is fair or true.</p></div>
+        <div id="how-lean"><h3>Experimental lean labels</h3><p>Claude, an AI model made by Anthropic, reads each Indian outlet’s main headline in India and Business stories, with the outlet’s name removed, and follows <a id="rubric" href="#">published rules</a>: does the headline alone make the central government look good (favourable), bad (critical) or neither (neutral)? It judges wording, not whether a story is true, and gives a short reason for each label; that reason is the model’s own account and can be wrong too. We are still testing the labels. Labels are counted per story, never per outlet.</p></div>
+        <div><h3>Your votes</h3><p>Voting needs no account and sets no cookies. To stop repeat voting we keep a scrambled code made from your connection; it changes every day and can’t be turned back into your address. Your browser remembers which labels you voted on, on your device only. We read disputed labels by hand and correct them. Votes never change a label automatically.</p></div>
+        <div><h3>What “no headline found” means</h3><p id="how-none"></p></div>
+        <div><h3>No scores, no rankings</h3><p>We don’t score or rank outlets. Different wording is not proof of bias, and the same outlet can word stories in many ways.</p></div>
+        <div id="how-down" hidden><h3>Missing from this update</h3><p id="how-down-t"></p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Headlines belong to their publishers and link to the original.</p>
+    <p><a id="contact" href="#">Report a mistake</a></p>
+    <p><a id="repo" href="#">See the code</a></p>
+    <p><a href="/api">Data API</a></p>
+  </div>
+</footer>
+
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+(() => {
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = id => document.getElementById(id);
+
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const k in props) {
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+
+/* ---------- outlets ---------- */
+const OUT = D.outlets, OID = {};
+OUT.forEach((o, i) => { OID[o.id] = o; o.i = i; });
+const KINDS = ["paper", "tv", "web", "abroad"];
+const KNAME = {paper: "Newspapers", tv: "TV channels’ websites", web: "News websites", abroad: "International"};
+const KLOW = {paper: "newspapers", tv: "TV channels", web: "news websites", abroad: "international outlets"};
+const KONE = {paper: "Newspaper", tv: "TV channel’s website", web: "News website", abroad: "International"};
+const KSHORT = {paper: "Papers", tv: "TV", web: "Web", abroad: "Abroad"};
+const LEANS = ["favourable", "neutral", "critical"];
+const LWORD = {favourable: "Favourable", neutral: "Neutral", critical: "Critical"};
+const LDESC = {favourable: "makes the central government look good", neutral: "neither good nor bad for the central government", critical: "makes the central government look bad"};
+const nUp = D.n_up, nAll = OUT.length;
+const plural = (n, one, many) => n === 1 ? one : (many || one + "s");
+const list = names => names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+
+let tf;
+try { tf = new Intl.DateTimeFormat("en-IN", {timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true}); } catch (e) { tf = null; }
+const clock = iso => { const d = new Date(iso); if (isNaN(d) || !tf) return ""; return tf.format(d).replace(/\s*([ap])\.?m\.?$/i, (m, x) => " " + x.toLowerCase() + "m"); };
+
+/* ---------- words ---------- */
+const STOP = new Set(("a an the to of in on at for by with from as is are was were be been being has have had having it its this that these those and or but nor not no " +
+  "after before over amid into onto up out about against his her their our your my he she they we you i me him them who whom whose what why how when where which " +
+  "than then so if more most also just all any each vs via per will would can could may might should must shall do does did done says said say saying tells told " +
+  "here there now while during under off again once very too only own same such both other some upon don't doesn't didn't won't can't isn't aren't wasn't weren't " +
+  "it's what's that's here's even yet still ever ago set").split(" "));
+const ALIAS = {jan: "january", feb: "february", mar: "march", apr: "april", jun: "june", jul: "july", aug: "august", sep: "september", sept: "september",
+  oct: "october", nov: "november", dec: "december", govt: "government", gov: "government", mon: "monday", tue: "tuesday", wed: "wednesday",
+  thu: "thursday", fri: "friday", sat: "saturday", sun: "sunday"};
+function stem(w) {
+  w = w.replace(/['’]s$/, "").replace(/['’]/g, "");
+  if (ALIAS[w]) return ALIAS[w];
+  const num = w.match(/^(\d+)(st|nd|rd|th)?$/);
+  if (num) return num[1];
+  if (w.length > 4 && w.endsWith("ies")) return w.slice(0, -3) + "y";
+  if (w.length > 5 && w.endsWith("ing")) return w.slice(0, -3);
+  if (w.length > 4 && w.endsWith("ed")) return w.slice(0, -2);
+  if (w.length > 4 && /(ch|sh|x|ss|z)es$/.test(w)) return w.slice(0, -2);
+  if (w.length > 3 && w.endsWith("s") && !/(ss|us|is)$/.test(w)) return w.slice(0, -1);
+  return w;
+}
+const WORD = /[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)?/gu;
+function tokens(text) {
+  const out = [];
+  for (const m of text.matchAll(WORD)) {
+    const raw = m[0], low = raw.toLowerCase().replace(/’/g, "'");
+    if (STOP.has(low)) continue;
+    if (raw.length < 2 && !/\d/.test(raw)) continue;
+    if (m.index === 0 && /^\d+$/.test(raw) && text[raw.length] === ".") continue;   // a list number some feeds put before the headline
+    out.push({start: m.index, end: m.index + raw.length, raw, stem: stem(low)});
+  }
+  return out;
+}
+/* Wrap distinctive words in <mark>. Adjacent marked words merge across spaces and hyphens. The headline text itself is never changed. */
+function marked(title, toks, levelOf) {
+  const frag = h("span", {class: "t"});
+  let pos = 0, i = 0;
+  while (i < toks.length) {
+    const lv = levelOf(toks[i]);
+    if (!lv) { i++; continue; }
+    let j = i;
+    while (j + 1 < toks.length && levelOf(toks[j + 1]) === lv && /^[\s\-–]{1,3}$/.test(title.slice(toks[j].end, toks[j + 1].start))) j++;
+    frag.append(title.slice(pos, toks[i].start), h("mark", {class: "w" + lv}, title.slice(toks[i].start, toks[j].end)));
+    pos = toks[j].end; i = j + 1;
+  }
+  frag.append(title.slice(pos));
+  return frag;
+}
+function analyse(s) {
+  if (s._a) return s._a;
+  const toks = new Map(), sets = new Map(), df = new Map(), form = new Map();
+  for (const c of s.cells) {
+    if (!c.heads.length) continue;
+    const t = tokens(c.heads[0].title), set = new Set(t.map(x => x.stem));
+    toks.set(c.outlet, t); sets.set(c.outlet, set);
+    for (const x of t) if (!form.has(x.stem)) form.set(x.stem, x.raw);
+    for (const st of set) df.set(st, (df.get(st) || 0) + 1);
+  }
+  const N = toks.size, few = Math.max(1, Math.round(N / 6)), most = Math.max(2, Math.ceil(N / 2));
+  const shared = [...df].filter(([, v]) => v >= most).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const level = t => { const d = df.get(t.stem); return d === 1 ? 1 : (d <= few ? 2 : 0); };
+  return (s._a = {toks, sets, df, form, N, few, most, shared, level});
+}
+
+const ext = () => [h("span", {class: "ext", "aria-hidden": "true"}, "\u00a0↗"), h("span", {class: "sr"}, " (opens in a new tab)")];
+const outLink = (url, content) => h("a", {class: "hl", href: url, target: "_blank", rel: "noopener noreferrer"}, content, ext());
+
+/* ---------- lean label + vote ---------- */
+let voted = new Set();
+try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("lean:")) voted.add(k.slice(5)); } } catch (e) {}
+
+function leanTag(L, oname) {
+  const how = L.voice === "quoted" ? ", through someone it quotes" : L.voice === "outlet" ? ", in the outlet’s own words" : "";
+  const box = h("div", {class: "lean", "data-h": L.key, "data-l": L.label, "data-v": L.voice},
+    h("p", {class: "lean-what"}, h("span", {class: "xp"}, "Experimental"), h("span", {class: "sw " + L.label, "aria-hidden": "true"}),
+      h("b", null, LWORD[L.label]), h("span", {class: "lean-d"}, "— " + LDESC[L.label] + how + (L.checked ? ". Checked by a person" : ""))),
+    L.why ? h("p", {class: "lean-why"}, (L.checked ? "Reviewer’s note: " : "AI’s reason: ") + L.why) : null);
+  const msg = h("p", {class: "vote-msg", role: "status", tabindex: "-1"});
+  const q = h("div", {class: "vote", role: "group", "aria-label": "Is this label right for " + oname + "’s headline?"},
+    h("span", null, "Is this label right?"),
+    h("button", {type: "button", class: "btn", "data-a": "agree"}, "Yes"),
+    h("button", {type: "button", class: "btn", "data-a": "disagree", "aria-expanded": "false"}, "No"));
+  const sh = h("div", {class: "should", role: "group", "aria-label": "What should the label be?", hidden: true},
+    h("span", null, "It should be:"),
+    LEANS.filter(x => x !== L.label).map(x => h("button", {type: "button", class: "btn", "data-s": x}, LWORD[x])));
+  box.append(q, sh, msg);
+  if (voted.has(L.key)) { q.hidden = true; msg.textContent = "You gave your view on this label."; }
+  return box;
+}
+async function vote(box, v, should) {
+  const q = box.querySelector(".vote"), sh = box.querySelector(".should"), msg = box.querySelector(".vote-msg");
+  q.hidden = true; sh.hidden = true; msg.textContent = "Sending…"; msg.focus();
+  let text = "Thanks, noted.", ok = false;
+  try {
+    const r = await fetch("/api/vote", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({h: box.dataset.h, label: box.dataset.l, voice: box.dataset.v, vote: v, should: should || null})});
+    if (r.status === 429) text = "Too many votes from here. Try again later.";
+    else if (r.status === 409) text = "This label has changed. Reload the page.";
+    else if (r.status !== 200) text = "Couldn’t record that right now.";
+    else ok = true;
+  } catch (e) { text = "Couldn’t record that right now."; }
+  msg.textContent = text;
+  if (ok) {
+    voted.add(box.dataset.h);
+    try { localStorage.setItem("lean:" + box.dataset.h, "1"); } catch (e) {}
+    for (const b of document.querySelectorAll(".lean")) if (b !== box && b.dataset.h === box.dataset.h) {
+      b.querySelector(".vote").hidden = true; b.querySelector(".should").hidden = true; b.querySelector(".vote-msg").textContent = "You gave your view on this label.";
+    }
+  } else if (!text.startsWith("This label")) {
+    q.hidden = false; q.querySelector("[data-a=disagree]").setAttribute("aria-expanded", "false");
+  }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".lean button");
+  if (!b) return;
+  const box = b.closest(".lean");
+  if (b.dataset.a === "agree") vote(box, "agree");
+  else if (b.dataset.a === "disagree") {
+    const sh = box.querySelector(".should"), open = sh.hidden;
+    sh.hidden = !open; b.setAttribute("aria-expanded", String(open));
+    if (open) sh.querySelector("button").focus();
+  } else if (b.dataset.s) vote(box, "disagree", b.dataset.s);
+});
+
+/* ---------- coverage strip ---------- */
+function strip(s) {
+  const wrap = h("div", {class: "cov", role: "img"});
+  const by = {}; let unsure = 0, down = 0;
+  for (const k of KINDS) {
+    by[k] = {on: 0, tot: 0};
+    const m = h("span", {class: "m"});
+    for (const c of s.cells) {
+      const o = OID[c.outlet];
+      if (o.kind !== k) continue;
+      let cl = "";
+      if (o.down) { cl = "down"; down++; }
+      else if (c.heads.length) { cl = "on"; by[k].on++; }
+      else if (o.partial) { cl = "unsure"; unsure++; }
+      if (!o.down) by[k].tot++;
+      m.append(h("i", {class: cl || null}));
+    }
+    wrap.append(h("span", {class: "g " + k}, m, h("span", {class: "lab"}, KSHORT[k])));
+  }
+  wrap.setAttribute("aria-label", "Covered by " + s.cover + " of " + nUp + " outlets: " +
+    KINDS.map(k => KLOW[k] + " " + by[k].on + " of " + by[k].tot).join(", ") + "." +
+    (unsure ? " For " + unsure + " more we can’t tell, because we see only part of what " + plural(unsure, "it publishes", "they publish") + "." : "") +
+    (down ? " " + down + " couldn’t be read this time." : ""));
+  return wrap;
+}
+function leanMini(L) {
+  const tot = L.favourable + L.neutral + L.critical;
+  const bar = h("span", {class: "lm-bar", "aria-hidden": "true"});
+  for (const k of LEANS) if (L[k]) { const seg = h("span", {class: k}); seg.style.flexGrow = L[k]; bar.append(seg); }
+  return h("div", {class: "lm"},
+    h("p", {class: "lm-t"}, h("span", {class: "xp"}, "Experimental"), " lean of " + tot + " " + plural(tot, "headline")),
+    bar,
+    h("p", {class: "lm-n"}, LEANS.map((k, i) => [i ? " · " : "", h("b", null, String(L[k])), " " + k])));
+}
+
+/* ---------- lean box with filter ---------- */
+function leanBox(s, apply) {
+  const L = s.lean, tot = L.favourable + L.neutral + L.critical;
+  const box = h("div", {class: "leanbox"});
+  const tip = h("div", {class: "tip", hidden: true, "aria-hidden": "true"});
+  const bar = h("div", {class: "lb", "aria-hidden": "true"});
+  const segs = {};
+  for (const k of LEANS) {
+    if (!L[k]) continue;
+    const seg = h("div", {class: "lb-s " + k}, h("span", {class: "lb-f"}));
+    seg.style.flexGrow = L[k];
+    seg.addEventListener("click", () => apply(box._f === k ? null : k));
+    seg.addEventListener("pointerenter", () => {
+      tip.replaceChildren(h("b", null, String(L[k])), " " + k + " · " + Math.round(L[k] / tot * 100) + "% of " + tot + " labelled");
+      tip.hidden = false;
+      const r = seg.getBoundingClientRect(), b = box.getBoundingClientRect();
+      tip.style.left = Math.min(Math.max(r.left - b.left + r.width / 2, 90), b.width - 90) + "px";
+      tip.style.top = (r.top - b.top - 2) + "px";
+    });
+    seg.addEventListener("pointerleave", () => { tip.hidden = true; });
+    segs[k] = seg; bar.append(seg);
+  }
+  const btns = {};
+  const row = h("div", {class: "lb-btns", role: "group", "aria-label": "Show only headlines with this label"});
+  for (const k of LEANS) {
+    const b = h("button", {type: "button", class: "btn", "aria-pressed": "false", disabled: L[k] ? null : true},
+      h("span", {class: "sw " + k, "aria-hidden": "true"}), h("b", null, String(L[k])), " " + k);
+    b.addEventListener("click", () => apply(box._f === k ? null : k));
+    btns[k] = b; row.append(b);
+  }
+  const all = h("button", {type: "button", class: "btn", hidden: true}, "Show all headlines");
+  all.addEventListener("click", () => apply(null));
+  row.append(all);
+  box.append(
+    h("p", {class: "lb-t"}, h("span", {class: "xp"}, "Experimental"), h("b", null, "Lean labels for this story")),
+    bar, tip, row,
+    h("p", {class: "lb-note"}, "An AI model labelled " + tot + " Indian " + plural(tot, "headline") + " here. It can be wrong. Choose a count to see only those headlines, and tell us under each one whether its label is right. ",
+      h("a", {href: "#how-lean"}, "How labels are made")));
+  box._set = k => {
+    box._f = k;
+    for (const x of LEANS) { btns[x].setAttribute("aria-pressed", String(x === k)); if (segs[x]) segs[x].classList.toggle("on", x === k); }
+    all.hidden = !k;
+  };
+  return box;
+}
+
+/* ---------- spot the difference ---------- */
+let spotN = 0;
+function makeSpot(host, s0, picker) {
+  const id = "sp" + (++spotN);
+  let s = s0, a = null, b = null;
+  const sa = h("select", {id: id + "a"}), sb = h("select", {id: id + "b"});
+  const swap = h("button", {type: "button", class: "btn"}, h("span", {"aria-hidden": "true"}, "⇄"), "Swap");
+  const ctl = h("div", {class: "spot-ctl" + (picker ? " with-story" : "")});
+  let ss = null;
+  if (picker) {
+    ss = h("select", {id: id + "s"});
+    for (const t of D.topics) {
+      const g = h("optgroup", {label: t});
+      D.stories.forEach((x, i) => { if (x.topic === t) g.append(h("option", {value: String(i)}, x.n + " outlets · " + x.headline)); });
+      if (g.children.length) ss.append(g);
+    }
+    ctl.append(h("div", {class: "f f-story"}, h("label", {for: ss.id}, "Story"), ss));
+  }
+  ctl.append(h("div", {class: "f"}, h("label", {for: sa.id}, "First outlet"), sa),
+    h("div", {class: "f f-swap"}, swap),
+    h("div", {class: "f"}, h("label", {for: sb.id}, "Second outlet"), sb));
+  const pair = h("div", {class: "spot-pair"});
+  const words = h("dl", {class: "spot-words"});
+  const live = h("p", {class: "sr", role: "status", "aria-live": "polite"});
+  const root = h("div", {class: "spot"}, ctl,
+    h("p", {class: "spot-key"}, h("mark", {class: "w1"}, "Highlighted"), ": words this headline used and the other one didn’t."),
+    pair, words, live);
+  host.append(root);
+
+  function fill() {
+    for (const sel of [sa, sb]) {
+      sel.replaceChildren();
+      for (const k of KINDS) {
+        const g = h("optgroup", {label: KNAME[k]});
+        for (const c of s.cells) if (c.heads.length && OID[c.outlet].kind === k) g.append(h("option", {value: c.outlet}, OID[c.outlet].name));
+        if (g.children.length) sel.append(g);
+      }
+    }
+  }
+  /* Start with the most typical headline and the one that shares the fewest words with it. */
+  function pick() {
+    const A = analyse(s), ids = [...A.toks.keys()];
+    const typ = OUT.find(o => o.name === s.by && A.toks.has(o.id));
+    a = typ ? typ.id : ids[0];
+    const x = A.sets.get(a);
+    let low = 2; b = ids.find(i => i !== a) || a;
+    for (const id of ids) {
+      if (id === a) continue;
+      const y = A.sets.get(id);
+      if (y.size < 2) continue;
+      let both = 0; for (const t of x) if (y.has(t)) both++;
+      const sim = both / (x.size + y.size - both);
+      if (sim < low) { low = sim; b = id; }
+    }
+  }
+  function uniq(toks, keep) { const seen = new Set(), out = []; for (const t of toks) if (keep(t) && !seen.has(t.stem)) { seen.add(t.stem); out.push(t.raw); } return out; }
+  function card(x, y) {
+    const A = analyse(s), o = OID[x], c = s.cells.find(c => c.outlet === x), h0 = c.heads[0], other = A.sets.get(y);
+    return h("article", {class: "spot-card", "aria-label": o.name},
+      h("p", {class: "who"}, o.name, h("span", {class: "kind"}, " · " + KONE[o.kind])),
+      h("p", {class: "spot-hl"}, outLink(h0.url, marked(h0.title, A.toks.get(x), t => other.has(t.stem) ? 0 : 1))),
+      h0.published ? h("p", {class: "soft"}, clock(h0.published)) : null,
+      h0.lean ? leanTag(h0.lean, o.name) : null);
+  }
+  function render() {
+    sa.value = a; sb.value = b;
+    const A = analyse(s), ta = A.toks.get(a), tb = A.toks.get(b), xa = A.sets.get(a), xb = A.sets.get(b);
+    pair.replaceChildren(card(a, b), h("p", {class: "vs", "aria-hidden": "true"}, "vs"), card(b, a));
+    const both = uniq(ta, t => xb.has(t.stem)), onlyA = uniq(ta, t => !xb.has(t.stem)), onlyB = uniq(tb, t => !xa.has(t.stem));
+    const dd = arr => h("dd", null, arr.length ? arr.join(" · ") : "None");
+    words.replaceChildren(
+      h("div", null, h("dt", null, "Both used"), dd(both)),
+      h("div", null, h("dt", null, "Only " + OID[a].name), dd(onlyA)),
+      h("div", null, h("dt", null, "Only " + OID[b].name), dd(onlyB)));
+    live.textContent = "Comparing " + OID[a].name + " and " + OID[b].name + ". They share " + both.length + " " + plural(both.length, "word") + ".";
+  }
+  const other = (v, not) => { const ids = [...analyse(s).toks.keys()]; return ids.find(x => x !== not && x !== v) || v; };
+  sa.addEventListener("change", () => { a = sa.value; if (a === b) b = other(b, a); render(); });
+  sb.addEventListener("change", () => { b = sb.value; if (a === b) a = other(a, b); render(); });
+  swap.addEventListener("click", () => { [a, b] = [b, a]; render(); });
+  if (ss) { ss.value = String(D.stories.indexOf(s)); ss.addEventListener("change", () => { s = D.stories[+ss.value]; fill(); pick(); render(); }); }
+  fill(); pick(); render();
+}
+
+/* ---------- story cards ---------- */
+const chev = () => { const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
+  svg.setAttribute("width", "14"); svg.setAttribute("height", "14"); svg.setAttribute("viewBox", "0 0 14 14"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("focusable", "false");
+  p.setAttribute("d", "M2 5l5 5 5-5"); p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "2"); svg.append(p); return svg; };
+
+function card(s, i) {
+  s.id = "s" + (i + 1);
+  s.cover = s.cells.filter(c => c.heads.length && !OID[c.outlet].down).length;   // counted from the marks we draw, so text and strip always agree
+  const pid = s.id + "-p", mid = s.id + "-m", did = s.id + "-d";
+  const btn = h("button", {type: "button", class: "s-toggle", "aria-expanded": "false", "aria-controls": pid, "aria-describedby": mid + " " + did}, s.headline);
+  const head = h("div", {class: "s-head"},
+    h("div", null,
+      h("p", {class: "s-meta", id: mid}, s.topic + " · latest " + clock(s.latest) + (s.abroad ? " · " + s.abroad + " international" : "")),
+      h("h3", null, btn),
+      h("p", {class: "s-by"}, "The most typical wording, from " + s.by),
+      h("span", {class: "s-hint", "aria-hidden": "true"}, h("span", {class: "hint-o"}, "Compare " + s.cover + " headlines"), h("span", {class: "hint-c"}, "Hide headlines"), chev())),
+    h("div", {id: did},
+      h("p", {class: "cov-n", "aria-hidden": "true"}, h("b", null, String(s.cover)), " of " + nUp + " outlets"),
+      strip(s),
+      s.lean ? leanMini(s.lean) : null));
+  const panel = h("div", {class: "panel", id: pid, hidden: true});
+  const el = h("article", {class: "story", id: s.id, "aria-labelledby": s.id + "-h"}, head, panel);
+  btn.id = s.id + "-h";
+  btn.addEventListener("click", () => toggle(s));
+  s.el = {card: el, btn, panel, built: false};
+  return el;
+}
+function toggle(s, open) {
+  const E = s.el;
+  if (open == null) open = E.btn.getAttribute("aria-expanded") !== "true";
+  E.btn.setAttribute("aria-expanded", String(open));
+  E.card.classList.toggle("open", open);
+  if (open && !E.built) { buildPanel(s); E.built = true; }
+  E.panel.hidden = !open;
+}
+function buildPanel(s) {
+  const A = analyse(s), P = s.el.panel;
+  if (!s.cells.some(c => c.heads.length && c.heads[0].lean)) P.classList.add("nolean");
+  const vAll = h("button", {type: "button", class: "btn", "aria-pressed": "true"}, "All headlines");
+  const vSpot = h("button", {type: "button", class: "btn", "aria-pressed": "false"}, "Spot the difference");
+  const allView = h("div"), spotView = h("div", {hidden: true});
+  const setView = spot => {
+    vAll.setAttribute("aria-pressed", String(!spot)); vSpot.setAttribute("aria-pressed", String(spot));
+    allView.hidden = spot; spotView.hidden = !spot;
+    if (spot && !spotView.firstChild) makeSpot(spotView, s, false);
+  };
+  vAll.addEventListener("click", () => setView(false));
+  vSpot.addEventListener("click", () => setView(true));
+  P.append(h("div", {class: "p-top"},
+    h("div", {class: "segs", role: "group", "aria-label": "How to compare"}, vAll, vSpot),
+    h("p", {class: "key"}, h("span", {class: "kt"}, "Highlighted:"), " words only this outlet (or few outlets) used. ",
+      h("mark", {class: "w1"}, "Only this one"), A.few > 1 ? [" ", h("mark", {class: "w2"}, "A few (" + A.few + " or fewer)")] : null)));
+
+  const sid = s.id + "-w";
+  allView.append(A.shared.length
+    ? h("div", {class: "shared"}, h("p", {class: "sub", id: sid}, "Words most of the " + A.N + " headlines used"),
+        h("ul", {class: "words", "aria-labelledby": sid}, A.shared.map(([st, d]) => h("li", null, A.form.get(st), h("span", {class: "n"}, h("span", {class: "sr"}, ", in "), String(d), h("span", {class: "sr"}, " headlines"))))))
+    : h("p", {class: "shared sub"}, "No word was used by most of these headlines."));
+
+  const fstat = h("p", {class: "fstat", role: "status", "aria-live": "polite"});
+  const rows = [], groups = [];
+  let lb = null;
+  const apply = k => {
+    lb._set(k);
+    let n = 0;
+    for (const r of rows) { const ok = !k || r.dataset.l === k; r.hidden = !ok; n += ok; }
+    for (const g of groups) { g.sec.hidden = !!k && !g.rows.some(r => !r.hidden); for (const x of g.none) x.hidden = !!k; }
+    fstat.textContent = k ? "Showing " + n + " " + plural(n, "headline") + " labelled " + k + "." : "Showing all " + A.N + " headlines.";
+  };
+  if (s.lean) { lb = leanBox(s, apply); allView.append(lb); }
+  allView.append(fstat);
+
+  for (const k of KINDS) {
+    const cells = s.cells.filter(c => OID[c.outlet].kind === k);
+    const have = cells.filter(c => c.heads.length);
+    const tot = cells.filter(c => !OID[c.outlet].down).length;
+    const hid = s.id + "-" + k;
+    const sec = h("section", {class: "grp-s", "aria-labelledby": hid}, h("h4", {id: hid}, KNAME[k], h("span", null, " · " + have.length + " of " + tot)));
+    const g = {sec, rows: [], none: []};
+    if (have.length) {
+      const ul = h("ul", {class: "rows"});
+      for (const c of have) {
+        const o = OID[c.outlet], h0 = c.heads[0], L = h0.lean;
+        const more = c.heads.length > 1 ? h("details", {class: "more"}, h("summary", null, (c.heads.length - 1) + " more from " + o.name),
+          h("ul", null, c.heads.slice(1).map(x => h("li", null, outLink(x.url, h("span", {class: "t"}, x.title)))))) : null;
+        const r = h("li", {class: "row", "data-l": L ? L.label : ""},
+          h("p", {class: "r-who"}, o.name),
+          h("div", {class: "r-hl"}, outLink(h0.url, marked(h0.title, A.toks.get(c.outlet), A.level)), more),
+          L ? h("div", {class: "r-lean"}, leanTag(L, o.name)) : null);
+        rows.push(r); g.rows.push(r); ul.append(r);
+      }
+      sec.append(ul);
+    }
+    const miss = cells.filter(c => !c.heads.length).map(c => OID[c.outlet]);
+    const gone = miss.filter(o => !o.down && !o.partial).map(o => o.name);
+    const unsure = miss.filter(o => !o.down && o.partial).map(o => o.name);
+    const off = miss.filter(o => o.down).map(o => o.name);
+    if (gone.length) g.none.push(h("p", {class: "none"}, "No headline found: " + gone.join(", ")));
+    if (unsure.length) g.none.push(h("p", {class: "none"}, "Can’t tell: " + unsure.join(", ") + ". We see only part of what " + plural(unsure.length, "it publishes", "they publish") + "."));
+    if (off.length) g.none.push(h("p", {class: "none"}, "Couldn’t be read this time: " + off.join(", ")));
+    sec.append(...g.none);
+    groups.push(g); allView.append(sec);
+  }
+  P.append(allView, spotView);
+}
+
+/* ---------- page ---------- */
+$("upd").textContent = D.updated;
+$("readstat").textContent = D.down.length
+  ? nUp + " of " + nAll + " outlets read. Couldn’t be read this time: " + list(D.down) + ". That says nothing about what they covered."
+  : "All " + nAll + " outlets could be read this time";
+$("nread").textContent = D.n_read.toLocaleString("en-IN") + " headlines from the past " + D.hours + " hours";
+const hrs = Math.floor((Date.now() - Date.parse(D.updated_iso)) / 36e5);
+if (hrs >= 12) { $("stale").hidden = false; $("stale-t").textContent = "These headlines were gathered " + hrs + " hours ago, so newer stories are missing. The page normally updates every three hours."; }
+if (!D.down.length) $("key-down").hidden = true;
+
+const lead = D.stories.find(s => s.topic === "India" || s.topic === "Business") || D.stories[0];
+if (lead) makeSpot($("spot-hero"), lead, true);
+
+$("stories-intro").textContent = D.stories.length + " stories that at least three outlets covered in the past " + D.hours + " hours, most widely covered first. Open one to see every outlet’s headline with its distinctive words highlighted.";
+const listEl = $("list"), frag = document.createDocumentFragment();
+D.stories.forEach((s, i) => frag.append(card(s, i)));
+listEl.append(frag);
+
+/* filters */
+let topic = "", far = false, tilt = false, timer = 0;
+const norm = t => t.toLowerCase().replace(/[’‘]/g, "'");
+const texts = D.stories.map(s => norm(s.headline + " " + s.cells.map(c => c.heads.map(x => x.title).join(" ")).join(" ")));
+const tabs = [];
+const mk = (t, label, n) => { const b = h("button", {type: "button", class: "btn", "aria-pressed": String(t === "")}, label, h("span", {class: "n"}, " " + n)); b.addEventListener("click", () => { topic = t; for (const x of tabs) x.setAttribute("aria-pressed", String(x === b)); show(); }); tabs.push(b); return b; };
+$("topics").append(mk("", "All", D.stories.length), ...D.topics.map(t => mk(t, t, D.stories.filter(s => s.topic === t).length)));
+function show() {
+  const q = norm($("find").value.trim());
+  let n = 0;
+  D.stories.forEach((s, i) => {
+    const ok = (!topic || s.topic === topic) && (!far || s.abroad > 0) && (!tilt || (s.lean && s.lean.favourable + s.lean.critical > 0)) && (!q || texts[i].includes(q));
+    s.el.card.hidden = !ok; n += ok;
+  });
+  $("empty").hidden = n > 0;
+  $("count").textContent = n === D.stories.length ? "Showing all " + n + " stories." : "Showing " + n + " of " + D.stories.length + " stories.";
+}
+const flip = (id, fn) => $(id).addEventListener("click", e => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", String(on)); fn(on); });
+flip("f-far", on => { far = on; show(); });
+flip("f-tilt", on => { tilt = on; show(); });
+flip("f-hl", on => document.body.classList.toggle("hlon", on));
+$("find").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(show, 200); });
+show();
+
+/* reported abroad */
+if (D.gaps && D.gaps.length) {
+  const box = $("gaps");
+  for (const g of D.gaps) {
+    const fo = OID[g.outlet] || {name: g.outlet}, no = OID[g.nearest.outlet] || {name: g.nearest.outlet};
+    const ta = tokens(g.title), tb = tokens(g.nearest.title), xa = new Set(ta.map(t => t.stem)), xb = new Set(tb.map(t => t.stem));
+    box.append(h("article", {class: "gap", "aria-label": fo.name + " headline and the closest Indian headline"},
+      h("div", null, h("p", {class: "who"}, fo.name, h("span", {class: "kind"}, " · International · " + clock(g.published))),
+        h("p", {class: "spot-hl"}, outLink(g.url, marked(g.title, ta, t => xb.has(t.stem) ? 0 : 1)))),
+      h("div", {class: "near"}, h("p", {class: "who"}, h("span", {class: "kind"}, "Closest Indian headline · "), no.name),
+        h("p", {class: "spot-hl"}, outLink(g.nearest.url, marked(g.nearest.title, tb, t => xa.has(t.stem) ? 0 : 1))))));
+  }
+} else { $("abroad").hidden = true; $("nav-abroad").hidden = true; }
+
+/* how it works */
+const names = k => OUT.filter(o => o.kind === k).map(o => o.name).join(", ");
+const nIn = OUT.filter(o => o.side === "india" && !o.down).length, nAb = OUT.filter(o => o.side !== "india" && !o.down).length;
+$("how-src").textContent = "Public feeds and news listings of " + nIn + " Indian and " + nAb + " international outlets. Newspapers: " + names("paper") + ". TV channels: " + names("tv") +
+  ". News websites: " + names("web") + ". International: " + names("abroad") + ". For TV channels we read the headlines on their websites, not what is said on air. This update read " +
+  D.n_read.toLocaleString("en-IN") + " headlines. We skip sites that don’t allow it, which is why some well-known names are missing.";
+const part = OUT.filter(o => o.partial).map(o => o.name);
+$("how-none").textContent = "The story wasn’t in the listings we could read in this period. The outlet may have covered it earlier, later, or in words we didn’t match." +
+  (part.length ? " We only see part of what " + list(part) + " publish, so for them we say “can’t tell”." : "");
+if (D.down.length) { $("how-down").hidden = false; $("how-down-t").textContent = list(D.down) + (D.down.length === 1 ? " didn’t" : " didn’t") + " let us read " + plural(D.down.length, "its", "their") + " headlines this time. That says nothing about what " + plural(D.down.length, "it", "they") + " covered, so " + plural(D.down.length, "it isn’t", "they aren’t") + " counted in any total."; }
+if (D.repo) { $("rubric").href = D.repo + "/blob/main/RUBRIC.md"; $("repo").href = D.repo; } else { $("rubric").removeAttribute("href"); $("repo").parentNode.hidden = true; }
+if (D.contact) $("contact").href = D.contact; else $("contact").parentNode.hidden = true;
+
+/* the key starts closed on small screens so the stories come sooner */
+if (window.matchMedia && matchMedia("(max-width: 760px)").matches) $("keys").open = false;
+
+/* open a story from the address, or the most covered one */
+const m = location.hash.match(/^#s(\d+)$/);
+const target = m && D.stories[+m[1] - 1];
+if (target) { toggle(target, true); requestAnimationFrame(() => target.el.card.scrollIntoView()); }
+else if (D.stories[0]) toggle(D.stories[0], true);
+})();
+</script>
+</body>
+</html>

@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env }) {
   if (!ok) return reply({ error: "Bad request." }, 400);
 
   // The vote must be about the label the page shows right now.
-  const page = await env.ASSETS.fetch(new URL("/lean.json", request.url));
+  const page = await env.ASSETS.fetch(new URL("/private/lean.json", request.url));
   const shown = page.ok ? (await page.json())[b.h] : null;
   if (!shown || shown.label !== b.label || shown.voice !== b.voice) return reply({ error: "This label has changed." }, 409);
 

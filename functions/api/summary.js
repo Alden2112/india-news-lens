@@ -15,5 +15,7 @@ export async function onRequestGet({ request, env }) {
             MIN(day) AS first_day, MAX(day) AS last_day
      FROM votes GROUP BY h, label, voice, model, codebook ORDER BY disagree DESC, votes DESC LIMIT 5000`,
   ).all();
-  return reply(results);
+  const page = await env.ASSETS.fetch(new URL("/private/lean.json", request.url));
+  const shown = page.ok ? await page.json() : {};
+  return reply(results.map((r) => ({ ...r, title: shown[r.h]?.title ?? null, outlet: shown[r.h]?.outlet ?? null })));
 }

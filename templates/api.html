@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data API · India News Lens</title>
+<meta name="description" content="A small, key-based API with India News Lens's current story groups, headlines and experimental labels, for non-commercial use.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#15161a);--ink:light-dark(#1c1d21,#ecebe6);--soft:light-dark(#545660,#b4b5bd);--rule:light-dark(#d9d6cc,#3a3c44);--card:light-dark(#fff,#1e1f24);--link:light-dark(#1f4fa3,#9cc0ff)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3","Noto Sans Devanagari",system-ui,sans-serif}
+.wrap{max-width:46rem;margin:auto;padding:28px 20px 56px}a{color:var(--link);text-underline-offset:3px}:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;line-height:1.2}h1{font-size:2.1rem;margin:12px 0 8px}h2{font-size:1.35rem;margin:36px 0 8px}
+.soft{color:var(--soft)}code,pre{font:15px/1.5 ui-monospace,Consolas,monospace}pre{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-top:1px solid var(--rule)}ul{padding-left:1.2em}li{margin:4px 0}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--card);padding:8px 12px}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap" style="padding-bottom:0"><a href="/">← India News Lens</a></header>
+<main id="main" class="wrap" style="padding-top:0">
+<h1>Data API</h1>
+<p>For researchers, teachers, journalists and personal projects: the stories on the front page as data. Each story has every outlet's main headline with its link, who covered it, who didn't, and the <strong>experimental</strong> AI lean labels with their reasons.</p>
+<p class="soft">It holds only the current snapshot: stories from the past {{ hours }} hours, refreshed about every three hours. It was last updated {{ updated }}, India time, with {{ n_stories }} stories. There is no archive.</p>
+
+<h2>Getting a key</h2>
+<p>Keys are free for non-commercial use and are approved by hand. <a href="{{ contact }}">Open an issue</a> titled "API key request", saying who you are and what you will build. Don't post an email address there; we'll reply in the issue to arrange it. Keep your key private and use it only from your own server, not from a web page.</p>
+
+<h2>Limits</h2>
+<ul><li>100 requests an hour for each key. Answers change only every few hours, so call rarely and keep a copy for a while.</li>
+<li>At most 50 stories in one answer.</li>
+<li>Each outlet's main headline only, from the current snapshot only.</li></ul>
+
+<h2>Requests</h2>
+<p>Send your key in the <code>Authorization</code> header.</p>
+<pre>curl -H "Authorization: Bearer YOUR_KEY" https://newslens.aldenv.online/api/v1/stories?topic=India&amp;limit=20</pre>
+<table><thead><tr><th scope="col">Request</th><th scope="col">Gives</th></tr></thead><tbody>
+<tr><td><code>GET /api/v1/stories</code></td><td>Stories, most widely covered first. Options: <code>topic</code> (India, World, Business, Technology), <code>limit</code> (1 to 50, default 20), <code>offset</code>.</td></tr>
+<tr><td><code>GET /api/v1/stories/{id}</code></td><td>One story. Ids last until the next update.</td></tr>
+<tr><td><code>GET /api/v1/outlets</code></td><td>The outlets we read, their type, and which couldn't be read this time.</td></tr>
+</tbody></table>
+<p>Each headline carries <code>outlet</code>, <code>title</code>, <code>url</code> and <code>published</code>, and, in India and Business stories, a <code>lean</code> object: <code>label</code> (favourable, critical or neutral towards the central government), <code>voice</code> (outlet, quoted or none), <code>reason</code>, and <code>experimental: true</code>. Stories list outlets with no headline as <code>not_found</code>, <code>cannot_tell</code> (we see only part of what they publish) or <code>unreadable</code> (they didn't let us read them this time). Answers for <code>401</code> (no or wrong key) and <code>429</code> (over the limit, with <code>Retry-After</code>) explain themselves.</p>
+
+<h2 id="terms">Terms of use</h2>
+<ul>
+<li><strong>Non-commercial only:</strong> research, teaching, journalism, personal and civic projects. No selling the data or access to it.</li>
+<li><strong>Credit and link:</strong> name India News Lens with a link to this site, and link every headline you show to its original article. Headlines belong to their publishers.</li>
+<li><strong>Keep labels experimental:</strong> show that the lean labels come from an AI model and can be wrong. Don't present them as a rating of an outlet.</li>
+<li><strong>No AI training and no bulk copies:</strong> don't use the data to train or tune AI models, and don't publish or share collected copies of it.</li>
+<li>Keys can be limited or withdrawn at any time, for example for heavy use or breaking these terms. The API comes with no guarantee and may change or stop.</li>
+</ul>
+
+<h2>What we keep about you</h2>
+<p>For each key: the name and contact you gave us, a scrambled copy of the key (not the key itself), and how many requests it made each hour. We use these only to run the API.</p>
+<p class="soft"><a href="{{ repo }}">See the code</a></p>
+</main></body></html>

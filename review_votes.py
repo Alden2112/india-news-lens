@@ -45,10 +45,9 @@ def review(min_votes, share):
         sys.exit("Set REVIEW_TOKEN in .env first.")
     rows = requests.get(f"{SITE}/api/summary", headers={"Authorization": f"Bearer {secret}"}, timeout=30)
     rows.raise_for_status()
-    shown = requests.get(f"{SITE}/lean.json", timeout=30).json()
-    titles = {k: v["title"] for k, v in load().items()} | {k: v["title"] for k, v in shown.items()}
-    outlets = {k: v["outlet"] for k, v in shown.items()}
     rows = rows.json()
+    titles = {k: v["title"] for k, v in load().items()} | {r["h"]: r["title"] for r in rows if r.get("title")}
+    outlets = {r["h"]: r["outlet"] for r in rows if r.get("outlet")}
     print(f"{len(rows)} labels have votes, {sum(r['votes'] for r in rows)} votes in all.")
     hot = [r for r in rows if r["votes"] >= min_votes and r["disagree"] / r["votes"] >= share]
     print(f"{len(hot)} labels with at least {min_votes} votes and at least {share:.0%} disagreeing:\n")

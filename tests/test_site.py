@@ -81,3 +81,30 @@ def test_robots_refusal_means_the_site_is_not_read(monkeypatch):
     except collect.Blocked:
         return
     raise AssertionError("a site that refuses robots.txt was read anyway")
+
+
+def _built():
+    outlet = lambda oid, side="india", kind="paper", partial=False, down=False: {"id": oid, "name": oid.upper(), "side": side, "kind": kind,
+                                                                               "partial": partial, "down": down}
+    toi, ndtv, dd, bbc = outlet("toi"), outlet("ndtv", kind="tv", down=True), outlet("ddnews", kind="tv", partial=True), outlet("bbc", "international", "abroad")
+    lean = {"key": "k1", "label": "critical", "voice": "quoted", "why": "Quotes critics", "checked": False}
+    head = {"title": "Centre faces row", "url": "https://toi.example/a", "published": "2026-12-26T10:00:00+00:00", "outlet": "toi", "lean": lean}
+    story = {"topic": "India", "head": head, "by": "TOI", "n": 1, "abroad": 0, "latest": head["published"], "lean": {"favourable": 0, "critical": 1, "neutral": 0},
+             "cells": [{"outlet": toi, "heads": [head, {**head, "title": "Second TOI headline", "lean": None}]}, {"outlet": ndtv, "heads": []},
+                       {"outlet": dd, "heads": []}, {"outlet": bbc, "heads": []}]}
+    return {"stories": [story], "outlets": [toi, ndtv, dd, bbc], "updated_iso": "2026-12-26T10:00:00+00:00", "hours": 36}
+
+
+def test_the_api_serves_main_headlines_only_and_says_why_outlets_are_missing():
+    story = build_site.api_data(_built())["stories"][0]
+    assert [h["title"] for h in story["headlines"]] == ["Centre faces row"]
+    assert story["headlines"][0]["lean"] == {"label": "critical", "voice": "quoted", "reason": "Quotes critics", "checked_by_person": False, "experimental": True}
+    assert (story["not_found"], story["cannot_tell"], story["unreadable"]) == (["bbc"], ["ddnews"], ["ndtv"])
+    assert len(story["id"]) == 12
+
+
+def test_robots_keeps_ai_crawlers_off_the_site_and_everyone_off_the_api():
+    text = build_site.robots()
+    ai_part, rest = text.split("User-agent: *")
+    assert "User-agent: GPTBot" in ai_part and "User-agent: CCBot" in ai_part and "Disallow: /\n" in ai_part
+    assert "Disallow: /api/" in rest and "Disallow: /private/" in rest and "Disallow: /\n" not in rest
