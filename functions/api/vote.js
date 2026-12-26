@@ -6,7 +6,8 @@ const SITES = ["newslens.aldenv.online", "india-news-lens.pages.dev", "localhost
 const PER_HOUR = 60;
 
 export async function onRequestPost({ request, env }) {
-  if (!env.DB || !env.VOTE_SALT) return reply({ error: "Voting isn't set up yet." }, 503);
+  const missing = ["DB", "VOTE_SALT"].filter((name) => !env[name]);   // names only, never values
+  if (missing.length) return reply({ error: "Voting isn't set up yet.", missing }, 503);
 
   // Only the page itself may send votes (stops other websites from voting through their readers' browsers).
   let host = "";

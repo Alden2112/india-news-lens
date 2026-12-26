@@ -3,7 +3,8 @@
 import { ensureSchema, reply, sameSecret } from "../../lib/votes.js";
 
 export async function onRequestGet({ request, env }) {
-  if (!env.DB || !env.REVIEW_TOKEN) return reply({ error: "Not set up." }, 503);
+  const missing = ["DB", "REVIEW_TOKEN"].filter((name) => !env[name]);   // names only, never values
+  if (missing.length) return reply({ error: "Not set up.", missing }, 503);
   if (!(await sameSecret(request.headers.get("Authorization") || "", `Bearer ${env.REVIEW_TOKEN}`))) {
     return reply({ error: "Not allowed." }, 401);
   }
