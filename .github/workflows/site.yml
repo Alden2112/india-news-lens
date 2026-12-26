@@ -6,12 +6,18 @@
 #   variable HOST = cloudflare           publishes to Cloudflare Pages; leave it out for GitHub Pages
 #   secret CLOUDFLARE_API_TOKEN          needs only Account > Cloudflare Pages > Edit
 #   secret CLOUDFLARE_ACCOUNT_ID
-#   secret ANTHROPIC_API_KEY             for the experimental lean labels (lean.py)
+#   secret OPENROUTER_API_KEY            for the experimental lean labels (lean.py), or ANTHROPIC_API_KEY instead
+#   variable LEAN_AUTO = true            label new headlines on every update, not only when a run is started by hand
 name: Update the page
 on:
   schedule:
     - cron: "47 2 * * *"      # fallback only: 8:17 am India time
   workflow_dispatch:
+    inputs:
+      label:
+        description: Label new headlines with AI (costs money; the timer's runs never do this)
+        type: boolean
+        default: false
 permissions:
   contents: read
   pages: write
@@ -42,7 +48,9 @@ jobs:
       - run: python collect.py --keep-days 5
       - run: python build_site.py
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # labels new headlines; without it the page builds unlabelled
+          LEAN_RUN: ${{ (inputs.label || vars.LEAN_AUTO == 'true') && '1' || '0' }}   # AI labelling only when asked
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 
       - name: Publish to Cloudflare Pages
         if: vars.HOST == 'cloudflare'

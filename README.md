@@ -56,8 +56,11 @@ change `REPO_URL` and `CONTACT` at the top of `build_site.py` so mistakes are re
 `lean.py` asks Claude whether each outlet's main headline in India and Business stories makes the central
 government look good, bad or neither, using the rules in [RUBRIC.md](RUBRIC.md). Outlet names are removed
 first, each headline is labelled once and cached in `data/lean.jsonl`, and changing the rules relabels
-everything. It needs the secret `ANTHROPIC_API_KEY`; without it the page builds with no labels.
-`LEAN_MODEL` picks the model (default `claude-opus-5-5`) and `LEAN_MAX` caps how many headlines one run labels.
+everything. It calls Claude through OpenRouter (secret `OPENROUTER_API_KEY`) or Anthropic's API (secret
+`ANTHROPIC_API_KEY`). Visitors never trigger it: it runs only when you start "Update the page" by hand with
+**Label new headlines** ticked, or on every update if you set the variable `LEAN_AUTO` to `true`. Labels
+already made keep showing in later updates. `LEAN_MODEL` picks the model (default Claude Opus 5.5) and
+`LEAN_MAX` caps how many headlines one run labels.
 
 Readers can say whether a label is right. Votes go to `functions/api/vote.js`, a Cloudflare Pages Function,
 and are stored in a D1 database. To turn voting on, in the Pages project's settings add a D1 binding named
