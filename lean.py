@@ -42,6 +42,9 @@ SYSTEM = (ROOT / "RUBRIC.md").read_text(encoding="utf-8") + f"""
 
 Every item is about the same government: {GOVERNMENT}.
 You get numbered headlines. Label each one with the rules above, and give its voice. Return every number exactly once.
+For each, also give `why`: one short phrase, at most 12 words, naming what in the headline decides the label,
+for example "Quotes Amit Shah praising the security record" or "Plain report of election results". Use only
+the headline's own words and facts; never name or guess the outlet.
 """
 CODEBOOK = hashlib.sha1(SYSTEM.encode()).hexdigest()[:10]     # changes whenever the rules change, so old labels are redone
 
@@ -50,8 +53,8 @@ SCHEMA = {
     "properties": {"labels": {"type": "array", "items": {
         "type": "object",
         "properties": {"n": {"type": "integer"}, "label": {"type": "string", "enum": list(LABELS)},
-                       "voice": {"type": "string", "enum": list(VOICES)}},
-        "required": ["n", "label", "voice"], "additionalProperties": False}}},
+                       "voice": {"type": "string", "enum": list(VOICES)}, "why": {"type": "string"}},
+        "required": ["n", "label", "voice", "why"], "additionalProperties": False}}},
     "required": ["labels"], "additionalProperties": False,
 }
 
@@ -65,9 +68,16 @@ def numbered(titles):
     return "Headlines:\n" + "\n".join(f"{i}. {t}" for i, t in enumerate(titles, 1))
 
 
+def short(why, words=14):
+    """The model's reason, trimmed so a long answer can't fill the page."""
+    parts = " ".join(str(why or "").split()).split(" ")
+    return " ".join(parts[:words]).rstrip(".,;:") + ("…" if len(parts) > words else "")
+
+
 def parse(text, titles):
     data = json.loads(text)
-    return {x["n"] - 1: x for x in data["labels"] if 1 <= x["n"] <= len(titles) and x["label"] in LABELS and x["voice"] in VOICES}
+    return {x["n"] - 1: {**x, "why": short(x.get("why"))} for x in data["labels"]
+            if 1 <= x["n"] <= len(titles) and x["label"] in LABELS and x["voice"] in VOICES}
 
 
 def ask_openrouter(titles, key, post=requests.post):
@@ -155,7 +165,7 @@ def label_missing(titles, store, asker):
             for i in range(3):
                 spent[i] += usage[i]
             for i, x in got.items():
-                store[key(batch[i])] = {"key": key(batch[i]), "title": batch[i], "label": x["label"], "voice": x["voice"],
+                store[key(batch[i])] = {"key": key(batch[i]), "title": batch[i], "label": x["label"], "voice": x["voice"], "why": x["why"],
                                         "model": model, "codebook": CODEBOOK, "at": now}
     print(f"lean: labelled {sum(1 for t in todo if key(t) in store)} of {len(todo)} new headlines "
           f"with {MODEL} ({spent[0]:,} input and {spent[1]:,} output tokens" + (f", ${spent[2]:.3f})" if spent[2] else ")"))
@@ -186,8 +196,9 @@ def label_stories(stories, asker=None):
         found = overrides.get(k) or store.get(k)
         if not found:
             continue
-        head["lean"] = {"key": k, "label": found["label"], "voice": found["voice"], "checked": k in overrides}
-        shown[k] = {"label": found["label"], "voice": found["voice"], "outlet": head["outlet"], "title": head["title"],
+        why = found.get("note" if k in overrides else "why") or ""     # a person's correction shows their note
+        head["lean"] = {"key": k, "label": found["label"], "voice": found["voice"], "why": why, "checked": k in overrides}
+        shown[k] = {"label": found["label"], "voice": found["voice"], "why": why, "outlet": head["outlet"], "title": head["title"],
                     "model": "person" if k in overrides else found["model"], "codebook": CODEBOOK}
     for s in stories:
         counts = Counter(c["heads"][0]["lean"]["label"] for c in s["cells"] if c["heads"] and "lean" in c["heads"][0])

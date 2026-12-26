@@ -21,7 +21,7 @@ class FakeClaude:
         self.calls.append(request)
         lines = request["messages"][0]["content"].split("\n")[1:]
         pick = lambda t: "favourable" if "win" in t else "critical" if "fail" in t else "neutral"
-        labels = [{"n": i, "label": pick(line), "voice": "outlet" if pick(line) != "neutral" else "none"} for i, line in enumerate(lines, 1)]
+        labels = [{"n": i, "label": pick(line), "voice": "outlet" if pick(line) != "neutral" else "none", "why": f"reason {i}"} for i, line in enumerate(lines, 1)]
         return SimpleNamespace(stop_reason=self.stop, model=request["model"], usage=SimpleNamespace(input_tokens=100, output_tokens=20),
                                content=[SimpleNamespace(type="text", text=json.dumps({"labels": labels}))])
 
@@ -48,6 +48,7 @@ def test_main_headlines_are_labelled_and_counted_per_story():
     assert s["lean"] == {"favourable": 1, "critical": 1, "neutral": 1}
     assert s["cells"][0]["heads"][0]["lean"]["label"] == "favourable"
     assert shown[lean.key("Centre fails on jobs")]["label"] == "critical"
+    assert s["cells"][1]["heads"][0]["lean"]["why"].startswith("reason")
 
 
 def test_a_headline_is_never_paid_for_twice():
@@ -78,7 +79,7 @@ def test_a_persons_correction_wins_and_is_marked():
     lean.OVERRIDES.write_text(json.dumps({lean.key("Big win for Centre"): {"label": "neutral", "voice": "none", "note": "plain report"}}))
     s = story("India", "Big win for Centre")
     shown = lean.label_stories([s], asker(FakeClaude()))
-    assert s["cells"][0]["heads"][0]["lean"] == {"key": lean.key("Big win for Centre"), "label": "neutral", "voice": "none", "checked": True}
+    assert s["cells"][0]["heads"][0]["lean"] == {"key": lean.key("Big win for Centre"), "label": "neutral", "voice": "none", "why": "plain report", "checked": True}
     assert shown[lean.key("Big win for Centre")]["model"] == "person"
 
 
@@ -103,7 +104,7 @@ def test_openrouter_answers_are_read_and_costed():
     def post(url, **kw):
         sent.update(kw["json"])
         lines = kw["json"]["messages"][1]["content"].split("\n")[1:]
-        labels = [{"n": i, "label": "critical" if "fail" in t else "neutral", "voice": "none"} for i, t in enumerate(lines, 1)]
+        labels = [{"n": i, "label": "critical" if "fail" in t else "neutral", "voice": "none", "why": "a very long reason " * 5} for i, t in enumerate(lines, 1)]
         body = {"model": "anthropic/claude-opus-5.5", "usage": {"prompt_tokens": 50, "completion_tokens": 9, "cost": 0.0012},
                 "choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"labels": labels})}}]}
         return SimpleNamespace(raise_for_status=lambda: None, json=lambda: body)
@@ -112,6 +113,8 @@ def test_openrouter_answers_are_read_and_costed():
     lean.label_stories([s], lambda titles: lean.ask_openrouter(titles, "key", post))
     assert s["lean"] == {"favourable": 0, "critical": 1, "neutral": 1}
     assert sent["response_format"]["json_schema"]["strict"] and sent["reasoning"] == {"effort": "low"}
+    why = s["cells"][0]["heads"][0]["lean"]["why"]
+    assert why.endswith("…") and len(why.split()) <= 14      # a long reason is trimmed
 
 
 def test_no_ai_is_used_unless_the_run_asks_for_it(monkeypatch):
