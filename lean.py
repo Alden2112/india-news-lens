@@ -25,6 +25,7 @@ from collect import ROOT
 PROVIDER = "openrouter" if os.environ.get("OPENROUTER_API_KEY") else "anthropic"
 MODEL = os.environ.get("LEAN_MODEL") or ("anthropic/claude-opus-5.5" if PROVIDER == "openrouter" else "claude-opus-5-5")
 OPENROUTER = "https://openrouter.ai/api/v1/chat/completions"
+EFFORT = os.environ.get("LEAN_EFFORT", "low")   # how much the model thinks first: low, medium or high
 GOVERNMENT = "the Government of India: the central government led by Prime Minister Narendra Modi and the BJP-led NDA"
 TOPICS = ("India", "Business")          # stories where stance towards the central government is a fair question
 BATCH = 40                              # headlines per request
@@ -73,7 +74,7 @@ def ask_openrouter(titles, key, post=requests.post):
     """Label one batch through OpenRouter. Same return shape as ask(); usage includes the cost in dollars."""
     resp = post(OPENROUTER, timeout=180, headers={"Authorization": f"Bearer {key}", "X-Title": "India News Lens",
                                                   "HTTP-Referer": "https://newslens.aldenv.online/"},
-                json={"model": MODEL, "max_tokens": 8000, "reasoning": {"effort": "low"},
+                json={"model": MODEL, "max_tokens": 8000, "reasoning": {"effort": EFFORT},
                       "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": numbered(titles)}],
                       "response_format": {"type": "json_schema", "json_schema": {"name": "labels", "strict": True, "schema": SCHEMA}},
                       "provider": {"require_parameters": True}, "usage": {"include": True}})
@@ -90,7 +91,7 @@ def ask_openrouter(titles, key, post=requests.post):
 def ask(client, titles):
     """Label one batch with Anthropic's API. Returns {position: {"label", "voice"}}, the model that answered, and usage."""
     request = dict(model=MODEL, max_tokens=8000, system=SYSTEM,
-                   output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
+                   output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": SCHEMA}},
                    messages=[{"role": "user", "content": numbered(titles)}])
     if MODEL.startswith(("claude-opus", "claude-sonnet", "claude-fable")):
         # if the model declines a batch (some headlines are about violence), another model answers instead
