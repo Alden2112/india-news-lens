@@ -6,6 +6,23 @@
 <title>India News Lens: compare how outlets word the same story</title>
 <meta name="description" content="See how 21 newspapers, TV channel websites and news sites headline the same Indian story, with the words only one or a few outlets chose highlighted.">
 <meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://newslens.aldenv.online/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="India News Lens">
+<meta property="og:title" content="India News Lens: compare how outlets word the same story">
+<meta property="og:description" content="See how Indian and international outlets headline the same story, with the words only one or a few chose highlighted.">
+<meta property="og:url" content="https://newslens.aldenv.online/">
+<meta property="og:image" content="https://newslens.aldenv.online/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="India News Lens. Same story. Different words.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1d21" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap">
 <style>
@@ -213,6 +230,18 @@ input::placeholder{color:var(--soft);opacity:1}
 .vote-msg:focus{outline:none}
 .vote-msg:focus-visible{outline:3px solid var(--focus)}
 
+/* sharing: a story's share button, and the notice for links to stories that have gone */
+.s-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:6px}
+.s-acts .s-hint{margin-top:0}
+.s-share{position:relative;z-index:1;padding:0 14px;font-size:15px}
+.s-share svg{flex:none}
+.s-msg{font-size:15px;font-weight:600}
+.s-msg.ok::before{content:"\2713\00a0";content:"\2713\00a0" / ""}
+.s-copy{position:relative;z-index:1;flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:15px;font-weight:700}
+.s-copy input{flex:1 1 240px;max-width:46ch;min-height:44px;border:1.5px solid var(--ctl);border-radius:10px;background:var(--card);padding:0 12px;font-weight:400}
+.gone{display:flex;gap:10px;align-items:flex-start;margin-top:14px;background:var(--card);border:1.5px solid var(--ctl);border-radius:10px;padding:10px 14px;max-width:70ch}
+.gone svg{flex:none;margin-top:3px}
+
 /* abroad + how */
 .abroad-s{padding:clamp(28px,4vw,48px) 0}
 .gap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:18px}
@@ -292,6 +321,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-underline-o
         <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2 19 18H1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 8v4.5M10 14.6v.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <p id="stale-t"></p>
       </div>
+      <div id="gone" role="status"></div>
       <h1 id="h1">Same story. <mark>Different words.</mark></h1>
       <p class="lede">We read the headlines of 21 Indian and international outlets every three hours and line up the ones about the same story. Words that only one or a few outlets chose are highlighted. That is often where the framing is. Every headline is the outlet’s own, unedited, with a link to the original.</p>
     </section>
@@ -733,8 +763,54 @@ const chev = () => { const ns = "http://www.w3.org/2000/svg", svg = document.cre
   svg.setAttribute("width", "14"); svg.setAttribute("height", "14"); svg.setAttribute("viewBox", "0 0 14 14"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("focusable", "false");
   p.setAttribute("d", "M2 5l5 5 5-5"); p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "2"); svg.append(p); return svg; };
 
+/* ---------- sharing ---------- */
+/* Links use the story's id from build_site.py, which stays the same across updates while the story's main headline does. */
+const PAGE_URL = (document.querySelector("link[rel=canonical]") || {}).href || location.href.split("#")[0];
+const lineIcon = (d, size) => { const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+  for (const [k, v] of [["width", size], ["height", size], ["viewBox", "0 0 20 20"], ["aria-hidden", "true"], ["focusable", "false"]]) svg.setAttribute(k, v);
+  for (const x of d) { const p = document.createElementNS(ns, "path"); p.setAttribute("d", x); p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor");
+    p.setAttribute("stroke-width", "2"); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round"); svg.append(p); }
+  return svg; };
+function shareButton(s) {
+  const msg = h("span", {class: "s-msg", role: "status"});
+  const btn = h("button", {type: "button", class: "btn s-share", "aria-describedby": s.id + "-h"},
+    lineIcon(["M10 3v9", "M6.5 6.5 10 3l3.5 3.5", "M4 10v6h12v-6"], 16), "Share", h("span", {class: "sr"}, " this story"));
+  let box = null, timer = 0;
+  const say = (text, ok) => { clearTimeout(timer); msg.textContent = text; msg.classList.toggle("ok", !!ok); if (text) timer = setTimeout(() => { msg.textContent = ""; }, 8000); };
+  btn.addEventListener("click", async () => {
+    const url = PAGE_URL + "#" + s.id;
+    const data = {title: "India News Lens", text: "Compare how " + s.cover + " outlets headlined this story: “" + s.headline + "”", url};
+    say("");
+    if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+      try { await navigator.share(data); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }   // the reader closed the share sheet
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      if (box) box.hidden = true;
+      say("Link copied", true);
+    } catch (e) {   // no clipboard here, or it was refused: show the link to copy by hand
+      if (!box) {
+        const inp = h("input", {type: "text", id: s.id + "-link", readonly: true, spellcheck: "false", value: url});
+        box = h("div", {class: "s-copy"}, h("label", {for: inp.id}, "Copy this link:"), inp);
+        btn.parentNode.append(box);
+      }
+      box.hidden = false;
+      const inp = box.querySelector("input");
+      inp.focus(); inp.select();
+      say("Couldn’t copy the link. It’s selected in the box below: copy it from there.");
+    }
+  });
+  return [btn, msg];
+}
+function goneNotice() {
+  $("gone").replaceChildren(h("p", {class: "gone"}, lineIcon(["M10 2.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15z", "M10 9v5", "M10 6.3v.2"], 20),
+    h("span", null, "That story is no longer on the page. Stories stay about " + D.hours + " hours.")));
+  $("gone").scrollIntoView({block: "nearest"});
+}
+
 function card(s, i) {
-  s.id = "s" + (i + 1);
+  s.id = s.id || "s" + (i + 1);
   s.cover = s.cells.filter(c => c.heads.length && !OID[c.outlet].down).length;   // counted from the marks we draw, so text and strip always agree
   const pid = s.id + "-p", mid = s.id + "-m", did = s.id + "-d";
   const btn = h("button", {type: "button", class: "s-toggle", "aria-expanded": "false", "aria-controls": pid, "aria-describedby": mid + " " + did}, s.headline);
@@ -743,7 +819,9 @@ function card(s, i) {
       h("p", {class: "s-meta", id: mid}, s.topic + " · latest " + clock(s.latest) + (s.abroad ? " · " + s.abroad + " international" : "")),
       h("h3", null, btn),
       h("p", {class: "s-by"}, "The most typical wording, from " + s.by),
-      h("span", {class: "s-hint", "aria-hidden": "true"}, h("span", {class: "hint-o"}, "Compare " + s.cover + " headlines"), h("span", {class: "hint-c"}, "Hide headlines"), chev())),
+      h("div", {class: "s-acts"},
+        h("span", {class: "s-hint", "aria-hidden": "true"}, h("span", {class: "hint-o"}, "Compare " + s.cover + " headlines"), h("span", {class: "hint-c"}, "Hide headlines"), chev()),
+        shareButton(s))),
     h("div", {id: did},
       h("p", {class: "cov-n", "aria-hidden": "true"}, h("b", null, String(s.cover)), " of " + nUp + " outlets"),
       strip(s),
@@ -906,11 +984,32 @@ if (D.contact) $("contact").href = D.contact; else $("contact").parentNode.hidde
 /* the key starts closed on small screens so the stories come sooner */
 if (window.matchMedia && matchMedia("(max-width: 760px)").matches) $("keys").open = false;
 
-/* open a story from the address, or the most covered one */
-const m = location.hash.match(/^#s(\d+)$/);
-const target = m && D.stories[+m[1] - 1];
-if (target) { toggle(target, true); requestAnimationFrame(() => target.el.card.scrollIntoView()); }
-else if (D.stories[0]) toggle(D.stories[0], true);
+/* open a story from the address (#id; old #s3-style links count from the top), or the most covered one */
+const SID = new Map(D.stories.map(s => [s.id, s]));
+function fromHash() {
+  let id = "";
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+  const old = id.match(/^s(\d+)$/), s = old ? D.stories[+old[1] - 1] : SID.get(id);
+  if (s) {
+    if (old) history.replaceState(null, "", "#" + s.id);   // so a copied address keeps working after the next update
+    if (s.el.card.hidden) {   // a filter hides it: clear the filters
+      $("find").value = "";
+      if (tabs[0] && tabs[0].getAttribute("aria-pressed") !== "true") tabs[0].click();
+      for (const b of [$("f-far"), $("f-tilt")]) if (b && b.getAttribute("aria-pressed") === "true") b.click();
+      show();
+    }
+    toggle(s, true);
+    requestAnimationFrame(() => s.el.card.scrollIntoView());
+    return true;
+  }
+  if (old || /^[0-9a-f]{12}$/.test(id)) {   // a story link, but the story has gone
+    goneNotice();
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  return false;
+}
+if (!fromHash() && D.stories[0]) toggle(D.stories[0], true);
+window.addEventListener("hashchange", fromHash);
 })();
 </script>
 </body>

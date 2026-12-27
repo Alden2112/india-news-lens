@@ -8,6 +8,7 @@ import base64
 import hashlib
 import json
 import re
+import shutil
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
@@ -184,7 +185,7 @@ def build():
 def headers(html):
     """Cloudflare Pages reads these from public/_headers. Only the page's own script may run, so nothing in a headline or link can."""
     hashes = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'" for s in re.findall(r"<script>(.*?)</script>", html, re.S))
-    policy = (f"default-src 'none'; script-src {hashes}; connect-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+    policy = (f"default-src 'none'; script-src {hashes}; connect-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
               "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
     return (f"/*\n  Content-Security-Policy: {policy}\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n"
             "  Permissions-Policy: camera=(), microphone=(), geolocation=()\n"
@@ -200,13 +201,29 @@ NOT_FOUND = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
              '<h1>Nothing here</h1><p><a href="/">Go to today\'s stories</a> or read <a href="/api">about the data API</a>.</p></body></html>')
 
 
+def story_ids(stories):
+    """Give each story a short id made from its main headline, so a link to it (#id) still works after the next update.
+
+    The page and the API use the same ids. Running it again keeps the ids already given.
+    """
+    ids = set()
+    for s in stories:
+        sid = s.get("id") or lean.key(s["head"]["title"])[:12]
+        while sid in ids:
+            sid = lean.key(sid)[:12]
+        ids.add(sid)
+        s["id"] = sid
+    return stories
+
+
 def page_data(d):
     """What the page's script (templates/compare.html) reads."""
+    story_ids(d["stories"])
     return {
         "updated": d["updated"], "updated_iso": d["updated_iso"], "hours": d["hours"], "n_read": d["n_read"],
         "n_up": d["n_up"], "down": d["down"], "topics": d["topics"], "repo": d["repo"], "contact": d["contact"],
         "outlets": [{k: o[k] for k in ("id", "name", "side", "kind", "partial", "down")} for o in d["outlets"]],
-        "stories": [{"topic": s["topic"], "headline": s["head"]["title"], "by": s["by"], "n": s["n"], "abroad": s["abroad"],
+        "stories": [{"id": s["id"], "topic": s["topic"], "headline": s["head"]["title"], "by": s["by"], "n": s["n"], "abroad": s["abroad"],
                      "latest": s["latest"], "lean": s["lean"],
                      "cells": [{"outlet": c["outlet"]["id"], "heads": [{k: h.get(k) for k in ("title", "url", "published", "lean")} for h in c["heads"]]}
                                for c in s["cells"]]} for s in d["stories"]],
@@ -225,8 +242,8 @@ NOT_IN_API = "Its terms allow personal use only, so the API leaves out its headl
 
 def api_data(d):
     """What the data API serves: only the current snapshot, and only each outlet's main headline."""
-    stories, ids = [], set()
-    for s in d["stories"]:
+    stories = []
+    for s in story_ids(d["stories"]):
         heads, missing = [], {"not_found": [], "cannot_tell": [], "unreadable": [], "not_in_api": []}
         for c in s["cells"]:
             o = c["outlet"]
@@ -241,13 +258,9 @@ def api_data(d):
                 heads.append(item)
             else:
                 missing["unreadable" if o["down"] else "cannot_tell" if o["partial"] else "not_found"].append(o["id"])
-        sid = lean.key(s["head"]["title"])[:12]
-        while sid in ids:
-            sid = lean.key(sid)[:12]
-        ids.add(sid)
         shared = in_api(next(o for o in d["outlets"] if o["id"] == s["head"]["outlet"]))
         head = s["head"] if shared else heads[0] if heads else {"title": None, "outlet": None}     # else the first headline the API may show
-        stories.append({"id": sid, "topic": s["topic"], "headline": head["title"], "headline_outlet": head["outlet"],
+        stories.append({"id": s["id"], "topic": s["topic"], "headline": head["title"], "headline_outlet": head["outlet"],
                         "outlets_covering": s["n"], "abroad": s["abroad"], "latest": s["latest"], "lean": s["lean"],
                         "headlines": heads, **missing})
     outlets = []
@@ -337,6 +350,7 @@ def main():
                                   encoding="utf-8", newline="\n")
     write_pages(env, out, data)      # /about, /methodology, /corrections, /privacy, /terms, /contact
     (out / "404.html").write_text(NOT_FOUND, encoding="utf-8", newline="\n")      # unknown addresses get a real 404, not the front page
+    shutil.copytree(ROOT / "static", out, dirs_exist_ok=True)      # icons and the share picture (made by make_images.py)
     print(f"public/index.html: {len(data['stories'])} stories from {data['n_read']} headlines, {len(data['gaps'])} reported only abroad")
     return data
 

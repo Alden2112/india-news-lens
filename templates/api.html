@@ -2,6 +2,23 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Data API · India News Lens</title>
 <meta name="description" content="A small, key-based API with India News Lens's current story groups, headlines and experimental labels, for non-commercial use.">
+<link rel="canonical" href="https://newslens.aldenv.online/api">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="India News Lens">
+<meta property="og:title" content="Data API · India News Lens">
+<meta property="og:description" content="Current story groups, headlines and experimental lean labels as data, with free keys for non-commercial use.">
+<meta property="og:url" content="https://newslens.aldenv.online/api">
+<meta property="og:image" content="https://newslens.aldenv.online/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="India News Lens. Same story. Different words.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
 <style>
@@ -34,7 +51,7 @@ footer ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:0 22px}foote
 <pre>curl -H "Authorization: Bearer YOUR_KEY" https://newslens.aldenv.online/api/v1/stories?topic=India&amp;limit=20</pre>
 <table><thead><tr><th scope="col">Request</th><th scope="col">Gives</th></tr></thead><tbody>
 <tr><td><code>GET /api/v1/stories</code></td><td>Stories, most widely covered first. Options: <code>topic</code> (India, World, Business, Technology), <code>limit</code> (1 to 50, default 20), <code>offset</code>.</td></tr>
-<tr><td><code>GET /api/v1/stories/{id}</code></td><td>One story. Ids last until the next update.</td></tr>
+<tr><td><code>GET /api/v1/stories/{id}</code></td><td>One story. A story keeps its id while its most typical headline stays the same, often over several updates. The front page uses the same ids in its links: <code>https://newslens.aldenv.online/#{id}</code>.</td></tr>
 <tr><td><code>GET /api/v1/outlets</code></td><td>The outlets we read, their type, and which couldn't be read this time.</td></tr>
 </tbody></table>
 <p>Each headline carries <code>outlet</code>, <code>title</code>, <code>url</code> and <code>published</code>, and, in India and Business stories, a <code>lean</code> object: <code>label</code> (favourable, critical or neutral towards the central government), <code>voice</code> (outlet, quoted or none), <code>reason</code>, and <code>experimental: true</code>. Stories list outlets with no headline as <code>not_found</code>, <code>cannot_tell</code> (we see only part of what they publish) or <code>unreadable</code> (they didn't let us read them this time). Some outlets' headlines are left out of the API because of their feed terms: stories list those outlets under <code>not_in_api</code>, and <code>GET /api/v1/outlets</code> shows which. Answers for <code>401</code> (no or wrong key) and <code>429</code> (over the limit, with <code>Retry-After</code>) explain themselves.</p>
