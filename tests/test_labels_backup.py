@@ -50,10 +50,19 @@ def test_only_labels_lean_py_would_still_use_are_kept():
     assert list(labels_backup.usable(rows)) == ["a"]
 
 
-def test_restore_leaves_a_cached_file_alone(store):
+def test_restore_keeps_a_cached_file_that_already_has_everything(store):
     store.parent.mkdir()
-    store.write_text(json.dumps(label("a")) + "\n", encoding="utf-8")
-    assert labels_backup.restore("token", get=lambda *a, **k: pytest.fail("should not ask the site")) == 0
+    store.write_text(json.dumps(label("a", title="cached")) + "\n", encoding="utf-8")
+    assert labels_backup.restore("token", get=lambda *a, **k: saved(label("a", title="saved"))) == 0
+    assert lean.load()["a"]["title"] == "cached"
+
+
+def test_restore_fills_in_when_the_cache_brought_back_labels_under_old_rules(store):
+    # a failed run doesn't save the Actions cache, so the next run can get an older file back
+    store.parent.mkdir()
+    store.write_text(json.dumps(label("a", codebook="older")) + "\n", encoding="utf-8")
+    assert labels_backup.restore("token", get=lambda *a, **k: saved(label("a"), label("b"))) == 2
+    assert set(lean.load()) == {"a", "b"} and all(r["codebook"] == lean.CODEBOOK for r in lean.load().values())
 
 
 def test_restore_brings_back_the_saved_labels(store):

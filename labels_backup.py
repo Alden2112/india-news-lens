@@ -77,14 +77,15 @@ def download(secret, get=requests.get):
 
 
 def restore(secret=None, get=requests.get):
-    if lean.STORE.exists() and lean.STORE.stat().st_size:
-        print("labels: the cache brought data/lean.jsonl back; nothing to restore")
-        return 0
-    rows = usable(download(secret or credential(), get))
-    if rows:
-        lean.save(rows)
-    print(f"labels: restored {len(rows)} labels from the saved copy")
-    return len(rows)
+    """Add the saved labels the cache didn't bring back. The cache can hold an older file (a failed run doesn't save
+    the cache), so this always merges; labels already in the cache win."""
+    local = usable(parse(lean.STORE.read_text(encoding="utf-8"))) if lean.STORE.exists() else {}
+    saved = usable(download(secret or credential(), get))
+    added = {k: r for k, r in saved.items() if k not in local}
+    if added:
+        lean.save({**saved, **local})
+    print(f"labels: {len(local)} current labels came with the cache; restored {len(added)} more from the saved copy")
+    return len(added)
 
 
 def save(secret=None, get=requests.get, put=requests.put):
