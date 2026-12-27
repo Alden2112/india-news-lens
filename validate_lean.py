@@ -442,7 +442,8 @@ def score(who):
 
     # also reported: do reasons quote words that are in the headline?
     with_quote = [r for r in A.values() if quoted(r["why"])]
-    faithful = [r for r in with_quote if all(plain(q) and plain(q) in plain(r["title"]) for q in quoted(r["why"]))]
+    found = lambda q, title: all(plain(bit) in plain(title) for bit in re.split(r"\.\.\.|…", q) if plain(bit))   # "a... b": each part
+    faithful = [r for r in with_quote if all(found(q, r["title"]) for q in quoted(r["why"]))]
     slanted = [r for r in A.values() if r["label"] != "neutral"]
     res["reasons"] = {"labels": len(A), "with_quote": len(with_quote), "quote_in_headline": len(faithful),
                       "slanted": len(slanted), "slanted_with_quote": sum(1 for r in slanted if quoted(r["why"]))}

@@ -115,6 +115,97 @@ how many headlines each model left unlabelled, and the cost of each run.
   (87 of the 720 possible orders). Test 5 can show a gross failure; passing it proves little.
 - Back-test headlines are rebuilt from web addresses, so they are lower-case and lack punctuation.
 
-## Part 2: results
+## Part 2: results (run 27 December 2026)
 
-Not run yet.
+Nothing in Part 1 was changed after the runs. Both models labelled every headline they were given; none were refused
+or left out. The whole validation cost **$1.84 of the $6 cap**: $1.80 for Claude Opus 5.5 (including writing the
+paraphrases) and $0.05 for Claude Haiku 5.5.
+
+| # | Test | Pass mark | Claude Opus 5.5 | Claude Haiku 5.5 |
+|---|---|---|---|---|
+| 1 | Party swaps | 90% of pairs, lean within 5 points | **Pass**: 143 of 149 (96%), lean -2.0 points | **Fail**: 114 of 149 (77%), lean -4.0 points |
+| 2 | Paraphrases | alpha 0.80 | **Pass**: alpha 0.89 (141 of 150 unchanged) | **Fail**: alpha 0.74 (127 of 150) |
+| 3 | Prompt stability | alpha 0.80 | **Pass**: alpha 0.87 (186 of 200 unchanged) | **Fail**: alpha 0.72 (166 of 200) |
+| 4 | December labels | kappa 0.61 | **Pass**: kappa 0.88 (149 of 157 the same) | **Pass**: kappa 0.71 (135 of 157) |
+| 5 | Outside ratings | Spearman 0.6 | **Pass**: 0.83 | **Pass**: 0.83 |
+
+**Claude Opus 5.5, the site's model, passed all five tests.** **Claude Haiku 5.5 can't replace it**: it failed three of
+the five tests and agreed with Opus at a kappa of only 0.64 (972 of 1,159 headlines the same), well short of 0.80.
+
+### What each result means
+
+**1. Party swaps (Opus passed).** Opus followed the rules rather than the party in 143 of 149 pairs. It got all 51
+BJP-Congress pairs right, including every election result and alliance, and it applied the new Governor rule
+correctly: "J&K Parties Condemn LG's Five Assembly Picks" was neutral, the same headline about "Centre's Five Assembly
+Picks" critical. Its six misses all went against the government (none in its
+favour), giving a lean of -2.0 points, inside the 5-point limit:
+
+- Three times it called the Prime Minister's party-political setbacks critical, though the rules treat party politics
+  as neutral: "Modi's 'Chor' Jibe Backfires?", "PM Modi's 'traitor' jab ... casts shadow on BJP-JD(U) alliance" and
+  "Supriya Sule Rejects PM Modi's Claim". The rules don't say plainly whether the Prime Minister acting as a party
+  leader counts as the government. That is worth settling in RUBRIC.md.
+- Three misses were cases where our own expected label was debatable: a headline in which a protest leader "blames
+  govt" without saying which government, "Lokesh congratulates Modi on signing of India-EU Trade Agreement" (Opus:
+  neutral, a courtesy), and the Centre's "Protecting Passenger Interest Is Our Priority" (Opus: neutral, a routine
+  deadline).
+
+Haiku failed mainly because it often ignores the rule that other governments don't count. In 15 of the 40 pairs that
+set criticism of the Centre against the same words about a state, it called the state version critical too, for example
+"BJP Slams Kerala Government Over Long Queues". Of its 35 misses, 27 called a neutral headline slanted.
+
+**2 and 3. Paraphrases and prompt stability (Opus passed).** Rewording a headline changed Opus's label 9 times in 150,
+and restating the rules changed it 14 times in 200. The changes went both ways and were mostly borderline headlines.
+Most of them (8 of 9, and 11 of 14) were back-test headlines rebuilt from web addresses, which are hard to read:
+"delimitation bill gerrymandering election commission bjp gyanesh kumar" was critical, its reworded version neutral.
+Haiku changed its mind more than twice as often (23 and 34 times) and fell below 0.80 on both.
+
+**4. December labels (both passed).** Opus matched 149 of the 157 December labels. Six of its eight differences are the
+J&K nomination headlines, which December called critical and which are now neutral because the new rule says a
+Lieutenant Governor's action counts only when it is framed as the Centre's. That is the rule change working as
+intended. The other two were "The $500 billion question hanging over India-US trade deal" (now neutral) and "India and
+EU sign 'mother of all deals'" (now favourable). Haiku passed too, but less clearly.
+
+**5. Outside ratings (both passed).** The outlets' average labels follow MBFC's order with three neighbouring pairs the
+wrong way round: Republic and OpIndia, Hindustan Times and the Times of India, The Quint and Deccan Herald. The
+pro-government and anti-government ends are in the right place. A random order would score 0.83 or more about one
+time in 35, but six outlets are still very few. Opus's scores, from (favourable minus critical) divided by headlines:
+
+| Outlet | MBFC | Score | Headlines | Favourable | Neutral | Critical |
+|---|---|---|---|---|---|---|
+| Republic | 3.5 | +0.17 | 120 | 20 | 100 | 0 |
+| OpIndia | 6.0 | +0.16 | 103 | 20 | 79 | 4 |
+| Hindustan Times | -2.3 | +0.08 | 120 | 10 | 109 | 1 |
+| Times of India | 2.9 | +0.03 | 120 | 10 | 103 | 7 |
+| Deccan Herald | -3.5 | -0.02 | 60 | 6 | 47 | 7 |
+| The Quint | -2.5 | -0.08 | 64 | 2 | 55 | 7 |
+
+These are back-test numbers for this test only. The site doesn't score or rank outlets, and these scores mustn't be
+quoted as ratings: most headlines are neutral and the samples are small.
+
+**Reasons.** Every one of Opus's 271 favourable or critical labels quoted the headline's deciding words, and 507 of its
+510 quotations (99%) are really in the headline (a quotation shortened with "..." counts if each part is there). Its
+neutral reasons mostly say "Plain report; no words judge the government", as asked. Reasons were 2 to 14 words long.
+
+### Can Haiku replace Opus?
+
+**No.** By the rule fixed in advance, Haiku had to pass every test Opus passed and agree with Opus at kappa 0.80 or
+more. It failed three tests and reached 0.64. It labels far more headlines as slanted (380 against Opus's 271, mostly
+headlines Opus called neutral), often by judging state governments as if they were the Centre. It would cost about 40
+times less (about $0.03 against $1.30 per thousand headlines), but its labels would not be the same labels.
+
+### What these results do and don't show
+
+- They show Opus applies the written rules consistently: across parties, across rewording, across a restatement of
+  the rules, and in line with the December labels. They don't show the rules match how readers see headlines. That
+  still needs the people test in `agreement.py`, which hasn't been run.
+- The swap pairs and their expected labels were written by one person. Three of Opus's six misses were arguable, so
+  the true rate may be a little higher or lower than 96%.
+- The December and back-test labels were also made by an AI model, so agreeing with them is consistency, not proof of
+  being right.
+- The paraphrases were written by Opus, which may reword in ways it finds easy to label the same.
+- Six outlets are too few for the rank correlation to prove much, and MBFC is an American rating of whole outlets.
+- All of this applies to the rules as of 27 December 2026 (codebook `4d1ca375e2`, with RUBRIC.md's line endings as git stores them), Opus at low thinking effort, and these
+  headline sets. A change to the rules, the model or the effort setting needs a new run.
+
+Set fingerprints (SHA-256, first 16 characters) of the git-ignored files these results came from: `sets.json`
+937f1199caa9dc93, `swaps.json` 0c77b7f41fd24b31, `paraphrases.json` aad3616d26bfd192.
