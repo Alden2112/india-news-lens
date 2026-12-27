@@ -8,6 +8,7 @@ import base64
 import hashlib
 import json
 import re
+import shutil
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
@@ -176,7 +177,7 @@ def build():
 def headers(html):
     """Cloudflare Pages reads these from public/_headers. Only the page's own script may run, so nothing in a headline or link can."""
     hashes = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'" for s in re.findall(r"<script>(.*?)</script>", html, re.S))
-    policy = (f"default-src 'none'; script-src {hashes}; connect-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+    policy = (f"default-src 'none'; script-src {hashes}; connect-src 'self'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
               "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
     return (f"/*\n  Content-Security-Policy: {policy}\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n"
             "  Permissions-Policy: camera=(), microphone=(), geolocation=()\n"
@@ -273,6 +274,7 @@ def main():
                                                                       hours=HOURS, n_stories=len(data["stories"])),
                                   encoding="utf-8", newline="\n")
     (out / "404.html").write_text(NOT_FOUND, encoding="utf-8", newline="\n")      # unknown addresses get a real 404, not the front page
+    shutil.copytree(ROOT / "static", out, dirs_exist_ok=True)      # icons and the share picture (made by make_images.py)
     print(f"public/index.html: {len(data['stories'])} stories from {data['n_read']} headlines, {len(data['gaps'])} reported only abroad")
     return data
 

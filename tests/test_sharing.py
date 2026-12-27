@@ -1,5 +1,6 @@
-"""Story links and share buttons."""
+"""Story links, share buttons, link previews and icons."""
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -7,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import build_site
 
 ROOT = Path(__file__).parent.parent
+SITE = "https://newslens.aldenv.online/"
 
 
 def outlet(oid):
@@ -60,3 +62,40 @@ def test_the_page_script_stays_safe():
     assert "innerHTML" not in page and "eval(" not in page
     assert not re.search(r"<[^>]+\son[a-z]+\s*=", page)           # no inline event handlers
     assert len(re.findall(r"<script>", page)) == 1
+
+
+def test_share_previews_point_at_files_the_site_serves():
+    for name, url in (("compare.html", SITE), ("api.html", SITE + "api")):
+        page = (ROOT / "templates" / name).read_text(encoding="utf-8")
+        meta = dict(re.findall(r'<meta (?:property|name)="((?:og|twitter):[a-z:_]+)" content="([^"]*)"', page))
+        assert meta["og:url"] == url and f'<link rel="canonical" href="{url}">' in page
+        assert meta["og:image"] == SITE + "og.png" and (meta["og:image:width"], meta["og:image:height"]) == ("1200", "630")
+        assert meta["twitter:card"] == "summary_large_image" and meta["og:site_name"] == "India News Lens"
+        assert {"og:title", "og:description", "og:type"} <= meta.keys()
+        assert page.count('name="theme-color"') == 2
+        for href in re.findall(r'<link rel="(?:icon|apple-touch-icon)" href="/([^"]+)"', page):
+            assert (ROOT / "static" / href).is_file(), href
+
+
+def png_size(path):
+    data = path.read_bytes()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"
+    return struct.unpack(">II", data[16:24])
+
+
+def test_share_picture_and_icons_have_the_right_sizes():
+    assert png_size(ROOT / "static" / "og.png") == (1200, 630)
+    assert (ROOT / "static" / "og.png").stat().st_size < 300_000      # WhatsApp skips large preview pictures
+    assert png_size(ROOT / "static" / "favicon-32.png") == (32, 32)
+    assert png_size(ROOT / "static" / "apple-touch-icon.png") == (180, 180)
+    assert (ROOT / "static" / "favicon.svg").read_text(encoding="utf-8").startswith("<svg")
+
+
+def test_headers_let_the_page_show_its_own_icons_only():
+    text = build_site.headers("<script>let a=1</script>")
+    assert "img-src 'self';" in text and "default-src 'none'" in text
+
+
+def test_robots_lets_link_previews_fetch_the_picture():
+    rest = build_site.robots().split("User-agent: *")[1]
+    assert "Disallow: /\n" not in rest and "og.png" not in rest
