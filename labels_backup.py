@@ -1,0 +1,98 @@
+"""Keep a private copy of the AI lean labels, so a lost GitHub Actions cache doesn't mean paying for them again.
+
+    python labels_backup.py restore   # bring data/lean.jsonl back from the saved copy, if the cache lost it
+    python labels_backup.py save      # merge data/lean.jsonl into the saved copy
+
+The copy is one gzipped row in the site's D1 database, behind /api/admin/labels (functions/api/admin/labels.js),
+which the public can't read. The repository is public, so the labels aren't kept in git: that would publish every
+headline and label in bulk. In the "Update the page" workflow this script proves who it is with GitHub's OIDC
+token, so no secret is stored. Run by hand, it uses ADMIN_TOKEN (or REVIEW_TOKEN) from .env or the environment.
+"""
+import gzip
+import json
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+
+import requests
+
+import lean
+from api_keys import admin_token
+from review_votes import SITE
+
+URL = f"{SITE}/api/admin/labels"
+AUDIENCE = "india-news-lens-labels"        # must match functions/api/admin/labels.js
+MAX_BYTES = 1_900_000
+
+
+def credential():
+    """A GitHub OIDC token inside the workflow; the admin token elsewhere."""
+    if os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL"):
+        r = requests.get(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"], params={"audience": AUDIENCE}, timeout=30,
+                         headers={"Authorization": f"bearer {os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']}"})
+        r.raise_for_status()
+        return r.json()["value"]
+    return admin_token()
+
+
+def parse(text):
+    return {r["key"]: r for r in map(json.loads, filter(str.strip, text.splitlines()))}
+
+
+def usable(rows, now=None):
+    """Only labels lean.py would still use: made under the current rules, in the past KEEP_DAYS days."""
+    cutoff = ((now or datetime.now(timezone.utc)) - timedelta(days=lean.KEEP_DAYS)).isoformat()
+    return {k: r for k, r in rows.items() if r.get("codebook") == lean.CODEBOOK and r.get("at", "") >= cutoff}
+
+
+def pack(rows):
+    return gzip.compress("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows.values()).encode("utf-8"))
+
+
+def download(secret, get=requests.get):
+    """The saved labels, or {} when nothing has been saved yet."""
+    r = get(URL, headers={"Authorization": f"Bearer {secret}"}, timeout=60)
+    if r.status_code == 404 and r.headers.get("content-type", "").startswith("application/json"):
+        return {}
+    r.raise_for_status()
+    return parse(gzip.decompress(r.content).decode("utf-8"))
+
+
+def restore(secret=None, get=requests.get):
+    if lean.STORE.exists() and lean.STORE.stat().st_size:
+        print("labels: the cache brought data/lean.jsonl back; nothing to restore")
+        return 0
+    rows = usable(download(secret or credential(), get))
+    if rows:
+        lean.save(rows)
+    print(f"labels: restored {len(rows)} labels from the saved copy")
+    return len(rows)
+
+
+def save(secret=None, get=requests.get, put=requests.put):
+    secret = secret or credential()
+    local = parse(lean.STORE.read_text(encoding="utf-8")) if lean.STORE.exists() else {}
+    rows = usable({**download(secret, get), **local})       # merged, so a run that lost its cache can't shrink the copy
+    if not rows:
+        print("labels: nothing to save")
+        return 0
+    body = pack(rows)
+    if len(body) > MAX_BYTES:
+        raise RuntimeError(f"{len(body):,} bytes gzipped is more than the site can keep in one row")
+    put(URL, data=body, timeout=60, headers={"Authorization": f"Bearer {secret}", "Content-Type": "application/gzip"}).raise_for_status()
+    print(f"labels: saved {len(rows)} labels ({len(body):,} bytes gzipped)")
+    return len(rows)
+
+
+if __name__ == "__main__":
+    what = sys.argv[1] if len(sys.argv) > 1 else ""
+    if what not in ("restore", "save"):
+        sys.exit(__doc__)
+    try:
+        restore() if what == "restore" else save()
+    except Exception as err:           # never print the token: only the error's type and a short message
+        message = f"labels: couldn't {what} the saved copy ({type(err).__name__}: {str(err)[:200]})"
+        if what == "restore":          # the page can still be built; missing labels are made again on a labelling run
+            print(f"::warning::{message}")
+        else:
+            sys.exit(f"::error::{message}")

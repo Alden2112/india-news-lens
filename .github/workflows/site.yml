@@ -45,6 +45,9 @@ jobs:
           path: data
           key: headlines-${{ github.run_id }}
           restore-keys: headlines-
+      - name: Bring back the labels if the cache lost them
+        if: vars.HOST == 'cloudflare'
+        run: python labels_backup.py restore      # from the site's private copy (functions/api/admin/labels.js)
       - run: python collect.py --keep-days 5
       - run: python build_site.py
         env:
@@ -62,6 +65,12 @@ jobs:
           npx --yes wrangler@4.177.0 pages project list > projects.txt
           grep -qw "$PROJECT" projects.txt || npx --yes wrangler@4.177.0 pages project create "$PROJECT" --production-branch=main
           npx --yes wrangler@4.177.0 pages deploy public --project-name="$PROJECT" --branch=main --commit-dirty=true
+
+      # Labels cost money and the cache can be lost, so a labelling run keeps a private copy in the site's database.
+      # GitHub's OIDC token (id-token: write, above) proves the request comes from this workflow on main: no secret needed.
+      - name: Save the labels
+        if: ${{ !cancelled() && vars.HOST == 'cloudflare' && (inputs.label || vars.LEAN_AUTO == 'true') }}
+        run: python labels_backup.py save
 
       - if: vars.HOST != 'cloudflare'
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3.0.1
