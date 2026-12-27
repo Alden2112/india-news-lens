@@ -1,0 +1,45 @@
+name: Report a mistake
+description: A wrong label, headlines grouped into the wrong story, or a broken link.
+title: "Mistake: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping. **This issue will be public**, so please leave out email addresses, phone numbers and other personal details.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What's wrong?
+      options:
+        - A wrong label (favourable, critical or neutral)
+        - Headlines grouped into the wrong story
+        - A broken or wrong link
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: headline
+    attributes:
+      label: Headline
+      description: Copy the headline as it appears on the page.
+    validations:
+      required: true
+  - type: input
+    id: outlet
+    attributes:
+      label: Outlet
+      placeholder: e.g. The Hindu
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: The story's address on India News Lens (such as https://newslens.aldenv.online/#s3) or the original article's link.
+  - type: textarea
+    id: details
+    attributes:
+      label: What should it be, and why?
+      description: |
+        For a label, say which rule in [RUBRIC.md](https://github.com/Alden2112/india-news-lens/blob/main/RUBRIC.md) applies.
+        For a grouping, say which headlines don't belong together.
+    validations:
+      required: true

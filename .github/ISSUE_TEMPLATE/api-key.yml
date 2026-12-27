@@ -1,0 +1,39 @@
+name: API key request
+description: Ask for a free key to the read-only data API, for non-commercial use.
+title: "API key request: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Don't post an email address, phone number or other personal details here. This issue is public.** We'll reply in this issue to arrange sending your key privately.
+
+        Keys are free for non-commercial use: research, teaching, journalism, personal and civic projects. Please read the [API terms](https://newslens.aldenv.online/api#terms) first.
+  - type: input
+    id: who
+    attributes:
+      label: Who is the key for?
+      description: A project or organisation name, or your GitHub username. This is the name we record with the key.
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: What will you build?
+      description: What you'll do with the data, and roughly how often you'll call the API.
+    validations:
+      required: true
+  - type: input
+    id: project
+    attributes:
+      label: Project link (optional)
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Terms
+      options:
+        - label: My use is non-commercial. I'll credit India News Lens with a link, and link every headline to its original article.
+          required: true
+        - label: I won't use the data to train or tune AI models, or publish bulk copies of it.
+          required: true
+        - label: I haven't included an email address or other personal details in this issue.
+          required: true
