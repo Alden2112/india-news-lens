@@ -4,8 +4,9 @@
     python api_keys.py list
     python api_keys.py revoke ID
 
-Needs REVIEW_TOKEN (the same value as the secret in the Cloudflare Pages project), in .env or the environment.
-A new key is printed once: send it to the person privately. Only a hash of it is stored.
+Needs ADMIN_TOKEN (the same value as the secret in the Cloudflare Pages project), in .env or the environment.
+Without one it uses REVIEW_TOKEN, as the site does. A new key is printed once: send it to the person privately.
+Only a hash of it is stored.
 """
 import argparse
 import sys
@@ -15,10 +16,15 @@ import requests
 from review_votes import SITE, token
 
 
+def admin_token():
+    """ADMIN_TOKEN, or REVIEW_TOKEN when it isn't set, from the environment or .env."""
+    return token("ADMIN_TOKEN") or token("REVIEW_TOKEN")
+
+
 def call(method, body=None):
-    secret = token()
+    secret = admin_token()
     if not secret:
-        sys.exit("Set REVIEW_TOKEN in .env first.")
+        sys.exit("Set ADMIN_TOKEN (or REVIEW_TOKEN) in .env first.")
     r = requests.request(method, f"{SITE}/api/admin/keys", json=body, timeout=30, headers={"Authorization": f"Bearer {secret}"})
     if not r.ok:
         sys.exit(f"{r.status_code}: {r.text[:200]}")

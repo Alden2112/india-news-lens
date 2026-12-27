@@ -22,12 +22,12 @@ from lean import CODEBOOK, LABELS, OVERRIDES, VOICES, load
 SITE = "https://newslens.aldenv.online"
 
 
-def token():
-    if os.environ.get("REVIEW_TOKEN"):
-        return os.environ["REVIEW_TOKEN"]
+def token(name="REVIEW_TOKEN"):
+    if os.environ.get(name):
+        return os.environ[name]
     env = ROOT / ".env"
     pairs = dict(line.strip().split("=", 1) for line in env.read_text(encoding="utf-8").splitlines() if "=" in line) if env.exists() else {}
-    return pairs.get("REVIEW_TOKEN", "").strip()
+    return pairs.get(name, "").strip()
 
 
 def fix(key, label, voice, why):
