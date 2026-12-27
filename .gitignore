@@ -10,6 +10,9 @@ data/
 out/
 public/
 
+# validate_lean.py's generated headlines, labels and spending
+validation/
+
 # labellers' files hold initials and political leaning: never publish them
 labels/*
 !labels/.gitkeep

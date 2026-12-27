@@ -60,7 +60,9 @@ everything. It calls Claude through OpenRouter (secret `OPENROUTER_API_KEY`) or 
 `ANTHROPIC_API_KEY`). Visitors never trigger it: it runs only when you start "Update the page" by hand with
 **Label new headlines** ticked, or on every update if you set the variable `LEAN_AUTO` to `true`. Labels
 already made keep showing in later updates. `LEAN_MODEL` picks the model (default Claude Opus 5.5) and
-`LEAN_MAX` caps how many headlines one run labels.
+`LEAN_MAX` caps how many headlines one run labels. Readers can hide every label with the page's "Show experimental
+labels" switch; `LABELS_DEFAULT` in `build_site.py` sets whether labels start shown. `validate_lean.py` tests the labels
+themselves, with the tests and pass marks fixed in advance in [VALIDATION.md](VALIDATION.md).
 
 Readers can say whether a label is right. Votes go to `functions/api/vote.js`, a Cloudflare Pages Function,
 and are stored in a D1 database. To turn voting on, in the Pages project's settings add a D1 binding named
