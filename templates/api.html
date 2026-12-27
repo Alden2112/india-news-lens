@@ -33,7 +33,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:t
 <pre>curl -H "Authorization: Bearer YOUR_KEY" https://newslens.aldenv.online/api/v1/stories?topic=India&amp;limit=20</pre>
 <table><thead><tr><th scope="col">Request</th><th scope="col">Gives</th></tr></thead><tbody>
 <tr><td><code>GET /api/v1/stories</code></td><td>Stories, most widely covered first. Options: <code>topic</code> (India, World, Business, Technology), <code>limit</code> (1 to 50, default 20), <code>offset</code>.</td></tr>
-<tr><td><code>GET /api/v1/stories/{id}</code></td><td>One story. Ids last until the next update.</td></tr>
+<tr><td><code>GET /api/v1/stories/{id}</code></td><td>One story. A story keeps its id while its most typical headline stays the same, often over several updates. The front page uses the same ids in its links: <code>https://newslens.aldenv.online/#{id}</code>.</td></tr>
 <tr><td><code>GET /api/v1/outlets</code></td><td>The outlets we read, their type, and which couldn't be read this time.</td></tr>
 </tbody></table>
 <p>Each headline carries <code>outlet</code>, <code>title</code>, <code>url</code> and <code>published</code>, and, in India and Business stories, a <code>lean</code> object: <code>label</code> (favourable, critical or neutral towards the central government), <code>voice</code> (outlet, quoted or none), <code>reason</code>, and <code>experimental: true</code>. Stories list outlets with no headline as <code>not_found</code>, <code>cannot_tell</code> (we see only part of what they publish) or <code>unreadable</code> (they didn't let us read them this time). Answers for <code>401</code> (no or wrong key) and <code>429</code> (over the limit, with <code>Retry-After</code>) explain themselves.</p>

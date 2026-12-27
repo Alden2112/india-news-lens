@@ -192,13 +192,29 @@ NOT_FOUND = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
              '<h1>Nothing here</h1><p><a href="/">Go to today\'s stories</a> or read <a href="/api">about the data API</a>.</p></body></html>')
 
 
+def story_ids(stories):
+    """Give each story a short id made from its main headline, so a link to it (#id) still works after the next update.
+
+    The page and the API use the same ids. Running it again keeps the ids already given.
+    """
+    ids = set()
+    for s in stories:
+        sid = s.get("id") or lean.key(s["head"]["title"])[:12]
+        while sid in ids:
+            sid = lean.key(sid)[:12]
+        ids.add(sid)
+        s["id"] = sid
+    return stories
+
+
 def page_data(d):
     """What the page's script (templates/compare.html) reads."""
+    story_ids(d["stories"])
     return {
         "updated": d["updated"], "updated_iso": d["updated_iso"], "hours": d["hours"], "n_read": d["n_read"],
         "n_up": d["n_up"], "down": d["down"], "topics": d["topics"], "repo": d["repo"], "contact": d["contact"],
         "outlets": [{k: o[k] for k in ("id", "name", "side", "kind", "partial", "down")} for o in d["outlets"]],
-        "stories": [{"topic": s["topic"], "headline": s["head"]["title"], "by": s["by"], "n": s["n"], "abroad": s["abroad"],
+        "stories": [{"id": s["id"], "topic": s["topic"], "headline": s["head"]["title"], "by": s["by"], "n": s["n"], "abroad": s["abroad"],
                      "latest": s["latest"], "lean": s["lean"],
                      "cells": [{"outlet": c["outlet"]["id"], "heads": [{k: h.get(k) for k in ("title", "url", "published", "lean")} for h in c["heads"]]}
                                for c in s["cells"]]} for s in d["stories"]],
@@ -209,8 +225,8 @@ def page_data(d):
 
 def api_data(d):
     """What the data API serves: only the current snapshot, and only each outlet's main headline."""
-    stories, ids = [], set()
-    for s in d["stories"]:
+    stories = []
+    for s in story_ids(d["stories"]):
         heads, missing = [], {"not_found": [], "cannot_tell": [], "unreadable": []}
         for c in s["cells"]:
             o = c["outlet"]
@@ -223,11 +239,7 @@ def api_data(d):
                 heads.append(item)
             else:
                 missing["unreadable" if o["down"] else "cannot_tell" if o["partial"] else "not_found"].append(o["id"])
-        sid = lean.key(s["head"]["title"])[:12]
-        while sid in ids:
-            sid = lean.key(sid)[:12]
-        ids.add(sid)
-        stories.append({"id": sid, "topic": s["topic"], "headline": s["head"]["title"], "headline_outlet": s["head"]["outlet"],
+        stories.append({"id": s["id"], "topic": s["topic"], "headline": s["head"]["title"], "headline_outlet": s["head"]["outlet"],
                         "outlets_covering": s["n"], "abroad": s["abroad"], "latest": s["latest"], "lean": s["lean"],
                         "headlines": heads, **missing})
     return {"updated": d["updated_iso"], "window_hours": d["hours"], "stories": stories,
