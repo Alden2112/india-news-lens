@@ -152,7 +152,7 @@ def load():
     if not ARTICLES.exists():
         return {}
     with ARTICLES.open(encoding="utf-8") as f:
-        return {r["id"]: r for r in map(json.loads, f)}
+        return {r["id"]: {**r, "title": repair(r["title"])} for r in map(json.loads, f)}     # also mends headlines kept from before repair()
 
 
 def main():

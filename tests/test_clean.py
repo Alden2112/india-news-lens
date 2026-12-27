@@ -1,7 +1,9 @@
+import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+import collect
 from collect import clean, repair
 
 
@@ -27,6 +29,13 @@ def test_replacement_marks_become_apostrophes_only_where_that_is_clear():
 def test_lone_c1_punctuation_from_windows_1252_is_mapped_and_other_controls_dropped():
     assert repair("Modi\x92s plan \x96 explained\x85") == "Modi’s plan – explained…"
     assert repair("budget\x81\x9d") == "budget"
+
+
+def test_headlines_saved_before_the_fix_are_mended_when_loaded(tmp_path, monkeypatch):
+    monkeypatch.setattr(collect, "ARTICLES", tmp_path / "articles.jsonl")
+    row = {"id": "a1", "outlet": "theprint", "title": "L&T\u2019\x80\x99s chairman", "summary": "", "url": "https://x.in/a", "published": None, "fetched": "f"}
+    collect.ARTICLES.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    assert collect.load()["a1"]["title"] == "L&T’s chairman"
 
 
 def test_good_text_is_left_alone():
