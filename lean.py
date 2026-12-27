@@ -42,9 +42,10 @@ SYSTEM = (ROOT / "RUBRIC.md").read_text(encoding="utf-8") + f"""
 
 Every item is about the same government: {GOVERNMENT}.
 You get numbered headlines. Label each one with the rules above, and give its voice. Return every number exactly once.
-For each, also give `why`: one short phrase, at most 12 words, naming what in the headline decides the label,
-for example "Quotes Amit Shah praising the security record" or "Plain report of election results". Use only
-the headline's own words and facts; never name or guess the outlet.
+For each, also give `why`: one short phrase, at most 16 words. Quote, in double quotation marks, the headline's
+exact words that decided the label, and say what they do, for example `Quotes Shah: "ending Naxalism", a claimed
+government success` or `"setback for AAP": party news, not the government's record`. When no words judge the
+government, say so, for example `Plain report; no words judge the government`. Never name or guess the outlet.
 """
 CODEBOOK = hashlib.sha1(SYSTEM.encode()).hexdigest()[:10]     # changes whenever the rules change, so old labels are redone
 
@@ -68,10 +69,17 @@ def numbered(titles):
     return "Headlines:\n" + "\n".join(f"{i}. {t}" for i, t in enumerate(titles, 1))
 
 
-def short(why, words=14):
-    """The model's reason, trimmed so a long answer can't fill the page."""
+def short(why, words=16):
+    """The model's reason, trimmed so a long answer can't fill the page. A quotation cut short is closed again."""
     parts = " ".join(str(why or "").split()).split(" ")
-    return " ".join(parts[:words]).rstrip(".,;:") + ("…" if len(parts) > words else "")
+    text = " ".join(parts[:words]).rstrip(".,;:")
+    if len(parts) <= words:
+        return text
+    if text.count('"') % 2:
+        return text + '…"'
+    if text.count("\u201c") > text.count("\u201d"):
+        return text + "…\u201d"
+    return text + "…"
 
 
 def parse(text, titles):

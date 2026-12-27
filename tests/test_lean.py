@@ -21,7 +21,8 @@ class FakeClaude:
         self.calls.append(request)
         lines = request["messages"][0]["content"].split("\n")[1:]
         pick = lambda t: "favourable" if "win" in t else "critical" if "fail" in t else "neutral"
-        labels = [{"n": i, "label": pick(line), "voice": "outlet" if pick(line) != "neutral" else "none", "why": f"reason {i}"} for i, line in enumerate(lines, 1)]
+        why = lambda t: '"win": a claimed success' if "win" in t else '"fail": a failure' if "fail" in t else "Plain report; no words judge the government"
+        labels = [{"n": i, "label": pick(line), "voice": "outlet" if pick(line) != "neutral" else "none", "why": why(line)} for i, line in enumerate(lines, 1)]
         return SimpleNamespace(stop_reason=self.stop, model=request["model"], usage=SimpleNamespace(input_tokens=100, output_tokens=20),
                                content=[SimpleNamespace(type="text", text=json.dumps({"labels": labels}))])
 
@@ -48,7 +49,8 @@ def test_main_headlines_are_labelled_and_counted_per_story():
     assert s["lean"] == {"favourable": 1, "critical": 1, "neutral": 1}
     assert s["cells"][0]["heads"][0]["lean"]["label"] == "favourable"
     assert shown[lean.key("Centre fails on jobs")]["label"] == "critical"
-    assert s["cells"][1]["heads"][0]["lean"]["why"].startswith("reason")
+    assert s["cells"][0]["heads"][0]["lean"]["why"] == '"win": a claimed success'
+    assert s["cells"][2]["heads"][0]["lean"]["why"] == "Plain report; no words judge the government"
 
 
 def test_a_headline_is_never_paid_for_twice():
@@ -104,7 +106,7 @@ def test_openrouter_answers_are_read_and_costed():
     def post(url, **kw):
         sent.update(kw["json"])
         lines = kw["json"]["messages"][1]["content"].split("\n")[1:]
-        labels = [{"n": i, "label": "critical" if "fail" in t else "neutral", "voice": "none", "why": "a very long reason " * 5} for i, t in enumerate(lines, 1)]
+        labels = [{"n": i, "label": "critical" if "fail" in t else "neutral", "voice": "none", "why": "a very long reason " * 6} for i, t in enumerate(lines, 1)]
         body = {"model": "anthropic/claude-opus-5.5", "usage": {"prompt_tokens": 50, "completion_tokens": 9, "cost": 0.0012},
                 "choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"labels": labels})}}]}
         return SimpleNamespace(raise_for_status=lambda: None, json=lambda: body)
@@ -114,7 +116,7 @@ def test_openrouter_answers_are_read_and_costed():
     assert s["lean"] == {"favourable": 0, "critical": 1, "neutral": 1}
     assert sent["response_format"]["json_schema"]["strict"] and sent["reasoning"] == {"effort": "low"}
     why = s["cells"][0]["heads"][0]["lean"]["why"]
-    assert why.endswith("…") and len(why.split()) <= 14      # a long reason is trimmed
+    assert why.endswith("…") and len(why.split()) <= 16      # a long reason is trimmed
 
 
 def test_no_ai_is_used_unless_the_run_asks_for_it(monkeypatch):
@@ -122,3 +124,18 @@ def test_no_ai_is_used_unless_the_run_asks_for_it(monkeypatch):
     monkeypatch.setattr(lean, "ask_openrouter", lambda *a, **k: pytest.fail("AI was called without LEAN_RUN=1"))
     s = story("India", "Big win for Centre")
     assert lean.label_stories([s]) == {} and s["lean"] is None
+
+
+def test_a_reason_quotes_the_deciding_words_and_a_cut_quote_is_closed():
+    assert lean.short('Quotes Shah: "ending Naxalism", a claimed government success.') == 'Quotes Shah: "ending Naxalism", a claimed government success'
+    cut = lean.short('Quotes: "' + "word " * 20 + '" as praise')
+    assert cut.endswith('…"') and cut.count('"') == 2 and len(cut.split()) == 16
+    assert lean.short("Quotes \u201c" + "word " * 20 + "\u201d").endswith("…\u201d")
+    assert lean.short('"setback": party news, ' + "not about the record " * 4) .endswith("…")
+
+
+def test_the_rules_say_elections_and_party_news_are_neutral():
+    assert "Elections and party politics are neutral" in lean.SYSTEM
+    assert "A party is not the government" in lean.SYSTEM and "Lieutenant Governors" in lean.SYSTEM
+    assert "If torn between neutral and a side, choose `neutral`" in lean.SYSTEM
+    assert "double quotation marks" in lean.SYSTEM
