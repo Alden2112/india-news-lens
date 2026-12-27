@@ -1,3 +1,4 @@
+import json
 import sys
 from pathlib import Path
 
@@ -108,3 +109,58 @@ def test_robots_keeps_ai_crawlers_off_the_site_and_everyone_off_the_api():
     ai_part, rest = text.split("User-agent: *")
     assert "User-agent: GPTBot" in ai_part and "User-agent: CCBot" in ai_part and "Disallow: /\n" in ai_part
     assert "Disallow: /api/" in rest and "Disallow: /private/" in rest and "Disallow: /\n" not in rest
+
+
+def _built_with_restricted():
+    """TOI's terms allow personal use only; The Hindu's don't restrict the API."""
+    d = _built()
+    toi, ndtv, dd, bbc = d["outlets"]
+    toi["terms"] = {"status": "personal-use-only", "url": "https://toi.example/rss", "checked": "2026-12-27", "note": "personal use"}
+    hindu = {"id": "thehindu", "name": "THEHINDU", "side": "india", "kind": "paper", "partial": False, "down": False,
+             "terms": {"status": "unclear", "url": "https://hindu.example/rss", "checked": "2026-12-27", "note": "not read"}}
+    head = {"title": "Opposition walks out", "url": "https://hindu.example/a", "published": "2026-12-26T09:00:00+00:00", "outlet": "thehindu", "lean": None}
+    story = d["stories"][0]
+    story["cells"].insert(0, {"outlet": hindu, "heads": [head]})
+    d["outlets"].insert(0, hindu)
+    return d
+
+
+def test_the_api_leaves_out_headlines_of_outlets_whose_terms_allow_personal_use_only():
+    api = build_site.api_data(_built_with_restricted())
+    story = api["stories"][0]
+    assert [h["outlet"] for h in story["headlines"]] == ["thehindu"]
+    assert story["not_in_api"] == ["toi"]
+    assert (story["headline"], story["headline_outlet"]) == ("Opposition walks out", "thehindu")     # TOI's lead headline is replaced
+    text = json.dumps(api)
+    assert "Centre faces row" not in text and "Second TOI headline" not in text and "toi.example/a" not in text
+
+
+def test_the_api_outlet_list_keeps_restricted_outlets_and_says_why():
+    outlets = {o["id"]: o for o in build_site.api_data(_built_with_restricted())["outlets"]}
+    assert set(outlets) == {"thehindu", "toi", "ndtv", "ddnews", "bbc"}      # no outlet is dropped
+    assert outlets["toi"]["in_api"] is False and "personal use" in outlets["toi"]["why_not_in_api"]
+    assert all(o["in_api"] is True and "why_not_in_api" not in o for oid, o in outlets.items() if oid != "toi")
+
+
+def test_a_story_with_only_restricted_headlines_has_no_headline_in_the_api():
+    d = _built()
+    d["outlets"][0]["terms"] = {"status": "personal-use-only"}
+    story = build_site.api_data(d)["stories"][0]
+    assert story["headlines"] == [] and story["headline"] is None and story["not_in_api"] == ["toi"]
+    assert story["outlets_covering"] == 1
+
+
+def test_the_page_still_shows_restricted_outlets():
+    d = _built_with_restricted()
+    d.update({k: None for k in ("updated", "n_read", "n_up", "down", "topics", "repo", "contact")}, gaps=[])
+    page = build_site.page_data(d)
+    assert [h["title"] for c in page["stories"][0]["cells"] if c["outlet"] == "toi" for h in c["heads"]] == ["Centre faces row", "Second TOI headline"]
+
+
+def test_every_outlet_records_its_feed_terms():
+    outlets = json.loads((Path(__file__).parent.parent / "outlets.json").read_text(encoding="utf-8"))
+    for oid, o in outlets.items():
+        t = o["terms"]
+        assert t["status"] in ("ok", "personal-use-only", "unclear", "no-terms-found"), oid
+        assert t["url"].startswith("https://") and t["checked"] and t["note"], oid
+    assert outlets["toi"]["terms"]["status"] == "personal-use-only"
