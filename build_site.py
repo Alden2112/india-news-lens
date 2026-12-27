@@ -26,6 +26,7 @@ REPO_URL = "https://github.com/Alden2112/india-news-lens"
 CONTACT = REPO_URL + "/issues/new"     # where readers report mistakes
 SHOW_OWNERS = False                    # set to True once a person has checked ownership.json against its sources
 SHOW_LEAN = True                       # experimental lean labels and the agree/disagree buttons
+LABELS_DEFAULT = True                  # readers see the labels until they switch them off; False hides them until switched on
 
 HOURS = 36          # how far back the page looks
 MIN_OUTLETS = 3     # a story needs this many outlets to be listed
@@ -197,6 +198,7 @@ def page_data(d):
     return {
         "updated": d["updated"], "updated_iso": d["updated_iso"], "hours": d["hours"], "n_read": d["n_read"],
         "n_up": d["n_up"], "down": d["down"], "topics": d["topics"], "repo": d["repo"], "contact": d["contact"],
+        "labels_default": LABELS_DEFAULT, "lean_topics": list(lean.TOPICS) if d.get("show_lean") else [],
         "outlets": [{k: o[k] for k in ("id", "name", "side", "kind", "partial", "down")} for o in d["outlets"]],
         "stories": [{"topic": s["topic"], "headline": s["head"]["title"], "by": s["by"], "n": s["n"], "abroad": s["abroad"],
                      "latest": s["latest"], "lean": s["lean"],

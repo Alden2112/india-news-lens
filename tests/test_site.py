@@ -1,3 +1,4 @@
+import re
 import sys
 from pathlib import Path
 
@@ -108,3 +109,21 @@ def test_robots_keeps_ai_crawlers_off_the_site_and_everyone_off_the_api():
     ai_part, rest = text.split("User-agent: *")
     assert "User-agent: GPTBot" in ai_part and "User-agent: CCBot" in ai_part and "Disallow: /\n" in ai_part
     assert "Disallow: /api/" in rest and "Disallow: /private/" in rest and "Disallow: /\n" not in rest
+
+
+def test_the_page_gets_the_label_switch_default_and_which_topics_are_labelled(monkeypatch):
+    d = {**_built(), "updated": "26 Dec, 3:30 pm", "n_read": 10, "n_up": 3, "down": [], "topics": ["India"], "repo": "r", "contact": "c",
+         "gaps": [], "show_lean": True}
+    page = build_site.page_data(d)
+    assert page["labels_default"] is True and page["lean_topics"] == ["India", "Business"]
+    monkeypatch.setattr(build_site, "LABELS_DEFAULT", False)
+    page = build_site.page_data({**d, "show_lean": False})
+    assert page["labels_default"] is False and page["lean_topics"] == []      # no labels at all: nothing says "not labelled yet"
+
+
+def test_the_template_has_the_label_switch_and_no_saffron():
+    html = (Path(__file__).parent.parent / "templates" / "compare.html").read_text(encoding="utf-8")
+    assert 'id="f-labels"' in html and "Show experimental labels" in html and 'localStorage.setItem("show-labels"' in html
+    assert "Not labelled yet" in html and "AI labelled " in html and "in the headline’s own wording (not a quote)" in html
+    assert "#e76624" not in html.lower() and "#f47230" not in html.lower() and "outlet’s own words" not in html
+    assert "innerHTML" not in html and "eval(" not in html and len(re.findall(r"<script>", html)) == 1
