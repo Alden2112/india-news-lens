@@ -183,3 +183,13 @@ def test_the_template_has_the_label_switch_and_no_saffron():
     assert "Not labelled yet" in html and "AI labelled " in html and "in the headline’s own wording (not a quote)" in html
     assert "#e76624" not in html.lower() and "#f47230" not in html.lower() and "outlet’s own words" not in html
     assert "innerHTML" not in html and "eval(" not in html and len(re.findall(r"<script>", html)) == 1
+
+
+def test_a_paused_outlet_is_not_read_and_the_page_counts_the_rest():
+    root = Path(__file__).parent.parent
+    everyone = json.loads((root / "outlets.json").read_text(encoding="utf-8"))
+    active = build_site.active_outlets()
+    assert everyone["aljazeera"]["paused"] and "aljazeera" not in active
+    assert set(active) == {oid for oid, o in everyone.items() if not o.get("paused")}
+    html = (root / "templates" / "compare.html").read_text(encoding="utf-8")
+    assert f"See how {len(active)} newspapers" in html and f"headlines of {len(active)} Indian" in html

@@ -54,6 +54,10 @@ separate from these two agents.
 | Deutsche Welle | `rss.dw.com/rdf/rss-en-asia`, `/rss-en-world` | unclear | [RSS page](https://www.dw.com/en/service/rss) | Not read. Claude's web tools refuse dw.com. A DW Akademie page points to [conditions of participation](http://www.dw.com/en/conditions-of-participation/a-16372765) as DW's terms. | Both allowed. |
 | The Diplomat | `thediplomat.com/feed/` | unclear | [Syndication](https://thediplomat.com/syndication/), [terms of service](https://thediplomat.com/terms-of-service/), [terms of use and content licence](https://thediplomat.com/terms-of-use) | The pages refused our fetch (403). Search snippets say other websites may reproduce extracts of up to 200 words with a link back without asking. Full articles go through Tribune Content Agency. The terms of service say content is for personal, noncommercial use. The content licence allows access "strictly for human readership and standard web indexing" and bars AI-training scraping. **Verify by hand.** | Both allowed. Blocks GPTBot, CCBot, Google-Extended and anthropic-ai. |
 
+**Paused:** Al Jazeera, since 2026-12-28, because its robots.txt forbids automated scraping and AI use without written
+permission. An outlet with a `paused` note in `outlets.json` isn't collected, shown, labelled or in the API. If it
+gives permission, remove the note, and update the outlet counts in `README.md` and `templates/compare.html`.
+
 ## What to do next
 
 1. **Ask permission** from the nine personal-use-only outlets if the owner wants their headlines in the API: Times of

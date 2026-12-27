@@ -155,8 +155,14 @@ def load():
         return {r["id"]: {**r, "title": repair(r["title"])} for r in map(json.loads, f)}     # also mends headlines kept from before repair()
 
 
-def main():
+def active_outlets():
+    """The outlets we read. One with a "paused" note in outlets.json is neither collected, shown nor labelled."""
     outlets = json.loads((ROOT / "outlets.json").read_text(encoding="utf-8"))
+    return {oid: o for oid, o in outlets.items() if not o.get("paused")}
+
+
+def main():
+    outlets = active_outlets()
     store, status = load(), {}
     with ThreadPoolExecutor(8) as pool:
         for oid, rows, problems in pool.map(lambda item: collect(*item), outlets.items()):
@@ -170,7 +176,7 @@ def main():
                 print(f"{'':13} FAILED {p}")
     if "--keep-days" in sys.argv:       # the published site only needs recent headlines
         cutoff = (datetime.now(timezone.utc) - timedelta(days=int(sys.argv[sys.argv.index("--keep-days") + 1]))).isoformat()
-        store = {i: r for i, r in store.items() if (r["published"] or r["fetched"]) >= cutoff}
+        store = {i: r for i, r in store.items() if (r["published"] or r["fetched"]) >= cutoff and r["outlet"] in outlets}
     ARTICLES.parent.mkdir(exist_ok=True)
     (ROOT / "out").mkdir(exist_ok=True)
     (ROOT / "data" / "status.json").write_text(json.dumps(status), encoding="utf-8")    # 0 means the outlet refused or failed

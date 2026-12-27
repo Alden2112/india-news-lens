@@ -19,7 +19,7 @@ from sklearn.cluster import AgglomerativeClustering
 
 import lean
 from cluster import components, embed, split, window
-from collect import ROOT, load
+from collect import ROOT, active_outlets, load
 from make_batch import blind
 from match import DIGEST
 
@@ -152,7 +152,8 @@ def clock(stamp):
 
 def build():
     read = lambda name: json.loads((ROOT / name).read_text(encoding="utf-8"))
-    outlets, owners, store = read("outlets.json"), read("ownership.json")["outlets"], load()
+    outlets, owners = active_outlets(), read("ownership.json")["outlets"]
+    store = {i: r for i, r in load().items() if r["outlet"] in outlets}      # no headlines kept from an outlet since paused
     for oid, o in outlets.items():
         o["id"], o["owner"], o["partial"] = oid, owners[oid], o.get("partial", False)
         o["kind"] = o.get("kind", "abroad")      # paper, tv or web for Indian outlets
