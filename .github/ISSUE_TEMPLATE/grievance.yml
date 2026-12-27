@@ -1,0 +1,46 @@
+name: Grievance or takedown request
+description: A complaint about something on the site, a publisher's request to remove its headlines, or a request about your personal data.
+title: "Grievance: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue will be public.** Anyone can read what you write. Don't include an email address, phone number or other personal details. If we need to talk privately, say so and we'll reply here to arrange it.
+
+        We aim to acknowledge within 24 hours and decide within 15 days.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of request is this?
+      options:
+        - Complaint about something on the site
+        - Takedown request from a publisher
+        - Request about my personal data
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: for
+    attributes:
+      label: Who are you writing for?
+      description: For a takedown, the publisher or outlet you represent. Leave it blank if you're writing for yourself.
+  - type: textarea
+    id: what
+    attributes:
+      label: What is it about?
+      description: The headlines, stories or pages involved, with links.
+    validations:
+      required: true
+  - type: textarea
+    id: ask
+    attributes:
+      label: What would you like us to do?
+    validations:
+      required: true
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you send
+      options:
+        - label: I understand this issue is public, and I haven't included personal details.
+          required: true

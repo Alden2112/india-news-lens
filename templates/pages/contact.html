@@ -1,0 +1,29 @@
+{% extends "pages/base.html" %}
+{% block description %}How to report a mistake, make a grievance or takedown request, or ask for a data API key.{% endblock %}
+{% block body %}
+{% if email %}
+<p>Write to <a href="mailto:{{ email }}">{{ email }}</a>, or use one of the forms below.</p>
+{% else %}
+<p>For now, everything goes through forms on GitHub. You need a free GitHub account, and <strong>what you write there is public</strong>, so leave out email addresses, phone numbers and other personal details.</p>
+{% endif %}
+
+<h2>Report a mistake</h2>
+<p>A wrong label, headlines grouped into the wrong story, or a broken link: <a href="{{ forms.mistake }}">report a mistake</a>. Quote the headline or link the story so we can find it.</p>
+
+<h2>Grievances and takedown requests</h2>
+<p>For a complaint about something on the site, a request about your personal data, or a publisher's request to remove its headlines, use the <a href="{{ forms.grievance }}">grievance or takedown form</a>.
+{% if email %}
+If it involves personal details, email us instead.
+{% else %}
+If it involves personal details, say so in the form without including them, and we'll arrange a private way to talk.
+{% endif %}
+</p>
+{# The times come from ACKNOWLEDGE_HOURS and DECIDE_DAYS in build_site.py; see the note there about the IT Rules 2021. #}
+<p>We aim to acknowledge within {{ ack_hours }} hours and decide within {{ decide_days }} days.</p>
+
+<h2>Data API keys</h2>
+<p>Keys are free for non-commercial use. Use the <a href="{{ forms['api-key'] }}">API key request form</a>, and read <a href="/api">about the API</a> first.</p>
+
+<h2>Your data</h2>
+<p>What we keep, and how to ask about it: <a href="/privacy">Privacy</a>.</p>
+{% endblock %}

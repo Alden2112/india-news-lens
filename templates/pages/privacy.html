@@ -1,0 +1,49 @@
+{% extends "pages/base.html" %}
+{% block description %}What India News Lens keeps when you vote or use the data API, and how to ask about your data.{% endblock %}
+{# Keep this page exactly in step with the code: functions/api/vote.js and lib/votes.js (votes), lib/api.js and
+   functions/api/admin/keys.js (API keys), and DEVICE_STORAGE in build_site.py (the browser). #}
+{% block body %}
+<p>In short: no cookies, no analytics, no ads. We keep only what voting and the data API need.</p>
+
+<h2>When you vote on a label</h2>
+<p>Voting needs no account. For each vote we store:</p>
+<ul>
+<li>which label you voted on: the headline's id, the label and its voice, and which model and version of the rules made it;</li>
+<li>whether you agreed or disagreed, and the label you suggested, if any;</li>
+<li>the date and time;</li>
+<li>a scrambled code made from your connection, <strong>never your internet address itself</strong>.</li>
+</ul>
+<p>The code is worked out from your internet address, the date and a secret, and it changes every day. For IPv6 addresses only the first half (the /64 network) is used. The code stops repeat votes and limits each connection to 60 votes an hour.</p>
+<p>We erase the code once it is more than two days old. The clean-up runs as new votes come in, so on quiet days it can take a little longer. After that, nothing links a vote to you. The votes themselves are kept so that disputed labels can be reviewed.</p>
+
+<h2>On your device</h2>
+<p>Your browser's local storage remembers {{ device | join("; and ") }}. It stays on your device and is never sent to us. Clearing this site's data in your browser removes it.</p>
+
+<h2>Data API keys</h2>
+<p>If you have a key for the <a href="/api">data API</a>, we keep the name and contact you gave us, a hash of the key (never the key itself), when it was made, last used or withdrawn, its hourly limit, and how many requests it made each hour. Hourly counts older than a week are deleted as new requests come in.</p>
+
+<h2>What we don't do</h2>
+<ul>
+<li>No cookies.</li>
+<li>No analytics or tracking.</li>
+<li>No ads.</li>
+<li>We don't sell or share what we keep, and we don't guess anyone's politics.</li>
+<li>The AI model that labels headlines sees only headlines, never anything about visitors.</li>
+</ul>
+
+<h2>Services we use</h2>
+<ul>
+<li><strong>Cloudflare</strong> hosts the site and stores votes and API keys. Like any web host, it processes every request, including your internet address, to deliver pages and protect the site. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a></li>
+<li><strong>Google Fonts</strong> supplies the typefaces, so your browser fetches them from Google, which sees your internet address. <a href="https://policies.google.com/privacy">Google's privacy policy</a></li>
+<li><strong>GitHub</strong> hosts the code and the contact forms. If you open an issue there, your GitHub username and what you write are public. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a></li>
+</ul>
+
+<h2 id="your-data">Asking about your data</h2>
+<p>India's Digital Personal Data Protection Act, 2023 applies to the personal data we handle. You can ask what we hold about you, and ask us to correct or erase it. The operator will answer.</p>
+{% if email %}
+<p>Write to <a href="mailto:{{ email }}">{{ email }}</a>.</p>
+{% else %}
+<p>For now, use the <a href="{{ forms.grievance }}">grievance form on GitHub</a> and choose "Request about my personal data". The form is public, so don't include personal details. We'll reply in the issue to arrange a private way to talk.</p>
+{% endif %}
+<p class="soft">Changes to this page are listed in <a href="{{ repo }}/commits/main/templates/pages/privacy.html">its history on GitHub</a>.</p>
+{% endblock %}

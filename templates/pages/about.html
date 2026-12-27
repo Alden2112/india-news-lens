@@ -1,0 +1,32 @@
+{% extends "pages/base.html" %}
+{% block description %}Who runs India News Lens, what it does and what it doesn't do.{% endblock %}
+{% block body %}
+<p>India News Lens lines up how different news outlets headline the same Indian story, so you can compare their wording side by side.</p>
+
+<h2>Who runs it</h2>
+{% if operator %}
+<p>It is run by {{ operator }}: an individual, non-commercial, open-source project.</p>
+{% else %}
+<p>It is an individual, non-commercial, open-source project.</p>
+{% endif %}
+<p>No ads, no funding and no tracking. The site has no sponsors, sets no cookies and runs no analytics. <a href="/privacy">What we keep</a></p>
+
+<h2>What it does</h2>
+<ul>
+<li>Every three hours it reads the public feeds and news sitemaps of {{ n_outlets }} outlets: {{ n_india }} Indian and {{ n_abroad }} international.</li>
+<li>It groups headlines about the same story and shows each outlet's headline with a link to the original article.</li>
+<li>It highlights words that only one or a few outlets chose, because that is often where the framing is.</li>
+<li>In India and Business stories, an AI model gives each outlet's main headline an <strong>experimental</strong> label: does this headline's wording make the central government look better, worse or neither? Each label has a short reason, and you can say whether you agree.</li>
+</ul>
+
+<h2>What it doesn't do</h2>
+<ul>
+<li>It never rates, ranks or scores outlets. A label is about one headline's wording, not about the outlet that wrote it.</li>
+<li>It doesn't say which outlet is right, or whether a headline is true or fair.</li>
+<li>It doesn't claim to be unbiased. Which outlets we can read and how stories are grouped shape what you see. <a href="/methodology">How it works</a></li>
+<li>It doesn't copy articles. It shows only the headline and a link.</li>
+</ul>
+
+<h2>The code</h2>
+<p>All of the code is open source under the MIT licence: <a href="{{ repo }}">see it on GitHub</a>. Found a mistake? <a href="/contact">Tell us</a>.</p>
+{% endblock %}

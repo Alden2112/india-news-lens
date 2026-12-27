@@ -12,6 +12,7 @@ h1,h2{font-family:"Source Serif 4",Georgia,serif;line-height:1.2}h1{font-size:2.
 .soft{color:var(--soft)}code,pre{font:15px/1.5 ui-monospace,Consolas,monospace}pre{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px;overflow-x:auto}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-top:1px solid var(--rule)}ul{padding-left:1.2em}li{margin:4px 0}
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--card);padding:8px 12px}
+footer ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:0 22px}footer li{margin:0}footer li a{display:inline-block;padding:10px 0}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap" style="padding-bottom:0"><a href="/">← India News Lens</a></header>
@@ -21,7 +22,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:t
 <p class="soft">It holds only the current snapshot: stories from the past {{ hours }} hours, refreshed about every three hours. It was last updated {{ updated }}, India time, with {{ n_stories }} stories. There is no archive.</p>
 
 <h2>Getting a key</h2>
-<p>Keys are free for non-commercial use and are approved by hand. <a href="{{ contact }}">Open an issue</a> titled "API key request", saying who you are and what you will build. Don't post an email address there; we'll reply in the issue to arrange it. Keep your key private and use it only from your own server, not from a web page.</p>
+<p>Keys are free for non-commercial use and are approved by hand. <a href="{{ repo }}/issues/new?template=api-key.yml">Fill in the API key request form</a> on GitHub, saying who you are and what you will build. Don't post an email address there; we'll reply in the issue to arrange it. Keep your key private and use it only from your own server, not from a web page.</p>
 
 <h2>Limits</h2>
 <ul><li>100 requests an hour for each key. Answers change only every few hours, so call rarely and keep a copy for a while.</li>
@@ -50,4 +51,10 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:t
 <h2>What we keep about you</h2>
 <p>For each key: the name and contact you gave us, a scrambled copy of the key (not the key itself), and how many requests it made each hour. We use these only to run the API.</p>
 <p class="soft"><a href="{{ repo }}">See the code</a></p>
-</main></body></html>
+</main>
+<footer class="wrap" style="padding-top:0">
+<nav aria-label="About this site" style="border-top:1px solid var(--rule)"><ul>
+<li><a href="/about">About</a></li><li><a href="/methodology">Methodology</a></li><li><a href="/corrections">Corrections</a></li>
+<li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/contact">Contact</a></li>
+</ul></nav>
+</footer></body></html>

@@ -27,6 +27,14 @@ CONTACT = REPO_URL + "/issues/new"     # where readers report mistakes
 SHOW_OWNERS = False                    # set to True once a person has checked ownership.json against its sources
 SHOW_LEAN = True                       # experimental lean labels and the agree/disagree buttons
 
+OPERATOR = None                        # who runs the site, named on /about once set; until then it says "an individual"
+CONTACT_EMAIL = None                   # shown on /contact and /privacy once set; until then, people write through GitHub issue forms
+ISSUE_FORM = REPO_URL + "/issues/new?template="      # the forms in .github/ISSUE_TEMPLATE/
+# The times /contact promises for grievances (also written in .github/ISSUE_TEMPLATE/grievance.yml). The IT Rules 2021
+# (Rules 10 and 11) set these for publishers: acknowledge within 24 hours, decide within 15 days. Whether those rules
+# apply to this site is still being checked with a lawyer. Either way, the owner must be able to keep to whatever is promised.
+ACKNOWLEDGE_HOURS, DECIDE_DAYS = 24, 15
+
 HOURS = 36          # how far back the page looks
 MIN_OUTLETS = 3     # a story needs this many outlets to be listed
 MAX_STORIES = 120
@@ -259,6 +267,55 @@ def robots():
             + "User-agent: *\nDisallow: /api/\nDisallow: /private/\n")
 
 
+PAGES = {"about": "About", "methodology": "Methodology", "corrections": "Corrections", "privacy": "Privacy", "terms": "Terms", "contact": "Contact"}
+# What the front page keeps in the browser's localStorage, by key prefix, as /privacy describes it.
+# tests/test_pages.py fails if templates/compare.html stores anything not listed here.
+DEVICE_STORAGE = {"lean:": "which labels you voted on, so the page doesn't ask you again"}
+
+
+def long_date(stamp):
+    """'2026-12-20' as '20 Dec 2026'; anything else as it is."""
+    try:
+        d = datetime.fromisoformat(stamp)
+    except (TypeError, ValueError):
+        return stamp or ""
+    return f"{d.day} {d:%b %Y}"
+
+
+def corrections(overrides, store, shown, names):
+    """Labels a person corrected (lean_overrides.json), newest first, for /corrections.
+
+    Headline, outlet and old label come from the correction itself when review_votes.py recorded them, otherwise from
+    the current page or the label store; they may be unknown for old corrections.
+    """
+    rows = []
+    for n, (k, fix) in enumerate(overrides.items()):
+        seen, made = shown.get(k, {}), store.get(k, {})
+        outlet = fix.get("outlet") or seen.get("outlet")
+        rows.append({"n": n, "date": fix.get("date", ""), "day": long_date(fix.get("date")), "label": fix["label"], "note": fix.get("note", ""),
+                     "headline": fix.get("title") or seen.get("title") or made.get("title"), "outlet": names.get(outlet, outlet),
+                     "was": fix.get("was") or made.get("label")})
+    return sorted(rows, key=lambda r: (r["date"], r["n"]), reverse=True)
+
+
+def write_pages(env, out, data):
+    """The plain pages every footer links to: about, methodology, corrections, privacy, terms and contact. No script."""
+    overrides = json.loads(lean.OVERRIDES.read_text(encoding="utf-8")) if lean.OVERRIDES.exists() else {}
+    outlets = data["outlets"]
+    shown = data["lean_shown"]
+    models = sorted({v["model"] for v in shown.values() if v.get("model") != "person"}) or [lean.MODEL]
+    common = {"pages": PAGES, "repo": REPO_URL, "operator": OPERATOR, "email": CONTACT_EMAIL,
+              "forms": {name: ISSUE_FORM + name + ".yml" for name in ("mistake", "grievance", "api-key")},
+              "ack_hours": ACKNOWLEDGE_HOURS, "decide_days": DECIDE_DAYS, "device": list(DEVICE_STORAGE.values()),
+              "n_outlets": len(outlets), "n_india": sum(o["side"] != "international" for o in outlets),
+              "n_abroad": sum(o["side"] == "international" for o in outlets), "hours": HOURS, "min_outlets": MIN_OUTLETS,
+              "models": models, "effort": lean.EFFORT, "batch": lean.BATCH,
+              "corrections": corrections(overrides, lean.load(), shown, {o["id"]: o["name"] for o in outlets})}
+    for name, title in PAGES.items():
+        html = env.get_template(f"pages/{name}.html").render(page=name, title=title, **common)
+        (out / f"{name}.html").write_text(html, encoding="utf-8", newline="\n")
+
+
 def main():
     data = build()
     out = ROOT / "public"
@@ -278,6 +335,7 @@ def main():
     (out / "api.html").write_text(env.get_template("api.html").render(repo=REPO_URL, contact=CONTACT, updated=data["updated"],
                                                                       hours=HOURS, n_stories=len(data["stories"])),
                                   encoding="utf-8", newline="\n")
+    write_pages(env, out, data)      # /about, /methodology, /corrections, /privacy, /terms, /contact
     (out / "404.html").write_text(NOT_FOUND, encoding="utf-8", newline="\n")      # unknown addresses get a real 404, not the front page
     print(f"public/index.html: {len(data['stories'])} stories from {data['n_read']} headlines, {len(data['gaps'])} reported only abroad")
     return data

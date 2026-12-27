@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: How the site works
+    url: https://newslens.aldenv.online/methodology
+    about: How headlines are collected and grouped, and what the experimental labels mean.
+  - name: Privacy
+    url: https://newslens.aldenv.online/privacy
+    about: What the site keeps about you, and how to ask about your data.

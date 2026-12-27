@@ -1,0 +1,25 @@
+{% extends "pages/base.html" %}
+{% block description %}The terms for using India News Lens: headlines belong to their publishers, labels are experimental, and publishers can ask to be removed.{% endblock %}
+{% block body %}
+<p>By using this site you accept these terms. They are short.</p>
+
+<h2>Headlines belong to their publishers</h2>
+<p>Every headline is in the outlet's own words and links to the original article. We only trim tags such as the outlet's name or "Watch:". We show only the headline and the link, never the article itself. Copyright stays with each publisher.</p>
+
+<h2>Labels are experimental</h2>
+<p>The favourable, critical and neutral labels are experimental output from an AI model. Each describes how one headline's wording, read alone, makes the central government look. They are not statements about an outlet, its owners or its journalists. They don't say whether a headline is true or fair, and they can be wrong. Please don't present them as a rating of an outlet. <a href="/methodology">How labels are made</a></p>
+
+<h2>Takedown</h2>
+<p>A publisher can ask for its headlines to be removed from the site, and we act quickly. <a href="/contact">How to ask</a></p>
+
+<h2>No warranty</h2>
+<p>The site and its data come as they are, with no warranty of any kind. They may be incomplete, out of date or wrong, and the site may change or stop at any time. Check the original article before relying on anything here.</p>
+
+<h2>Data API</h2>
+<p>The data API has its own terms: <a href="/api#terms">API terms of use</a>.</p>
+
+<h2>Code</h2>
+<p>The code is open source under the <a href="{{ repo }}/blob/main/LICENSE">MIT licence</a>. Headlines are not part of it.</p>
+
+<p class="soft">These terms may change. Changes are listed in <a href="{{ repo }}/commits/main/templates/pages/terms.html">their history on GitHub</a>.</p>
+{% endblock %}
