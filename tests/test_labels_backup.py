@@ -109,3 +109,16 @@ def test_the_workflow_uses_githubs_oidc_token(monkeypatch):
     monkeypatch.setattr(labels_backup.requests, "get", get)
     assert labels_backup.credential() == "eyJ.jwt"
     assert asked == {"params": {"audience": "india-news-lens-labels"}, "auth": "bearer request-token"}
+
+
+def test_save_waits_while_the_address_still_serves_the_previous_deploy(monkeypatch):
+    import labels_backup
+    from types import SimpleNamespace
+    monkeypatch.setattr(labels_backup.time, "sleep", lambda s: None)
+    answers = [SimpleNamespace(status_code=405, headers={}), SimpleNamespace(status_code=404, headers={"content-type": "text/html"}),
+               SimpleNamespace(status_code=200, headers={"content-type": "application/json"})]
+    calls = []
+    def send(*a, **k):
+        calls.append(1)
+        return answers[len(calls) - 1]
+    assert labels_backup.patient(send, "u").status_code == 200 and len(calls) == 3

@@ -12,6 +12,7 @@ import gzip
 import json
 import os
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 
 import requests
@@ -49,9 +50,26 @@ def pack(rows):
     return gzip.compress("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows.values()).encode("utf-8"))
 
 
+def patient(send, *args, tries=9, wait=15, **kw):
+    """Send a request, waiting out the minute or two after a deploy when the site's address still serves the old version
+    (which has no /api/admin/labels yet, so it answers 405 or a plain 404)."""
+    for i in range(tries):
+        try:
+            r = send(*args, **kw)
+        except requests.ConnectionError:
+            if i == tries - 1:
+                raise
+        else:
+            json_answer = r.headers.get("content-type", "").startswith("application/json")
+            settling = r.status_code in (405, 502, 503, 504) or (r.status_code == 404 and not json_answer)
+            if not settling or i == tries - 1:
+                return r
+        time.sleep(wait)
+
+
 def download(secret, get=requests.get):
     """The saved labels, or {} when nothing has been saved yet."""
-    r = get(URL, headers={"Authorization": f"Bearer {secret}"}, timeout=60)
+    r = patient(get, URL, headers={"Authorization": f"Bearer {secret}"}, timeout=60)
     if r.status_code == 404 and r.headers.get("content-type", "").startswith("application/json"):
         return {}
     r.raise_for_status()
@@ -79,7 +97,7 @@ def save(secret=None, get=requests.get, put=requests.put):
     body = pack(rows)
     if len(body) > MAX_BYTES:
         raise RuntimeError(f"{len(body):,} bytes gzipped is more than the site can keep in one row")
-    put(URL, data=body, timeout=60, headers={"Authorization": f"Bearer {secret}", "Content-Type": "application/gzip"}).raise_for_status()
+    patient(put, URL, data=body, timeout=60, headers={"Authorization": f"Bearer {secret}", "Content-Type": "application/gzip"}).raise_for_status()
     print(f"labels: saved {len(rows)} labels ({len(body):,} bytes gzipped)")
     return len(rows)
 
