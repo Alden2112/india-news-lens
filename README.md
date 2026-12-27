@@ -51,6 +51,10 @@ The settings it needs are listed at the top of that file:
   `HOST` = `cloudflare`. If you run your own copy,
 change `REPO_URL` and `CONTACT` at the top of `build_site.py` so mistakes are reported to you.
 
+`.github/workflows/check.yml` runs `check_fresh.py` once a day. It fails, so GitHub emails you, when the live page's
+headlines are more than 7 hours old or fewer than 6 updates were started by the timer in the past 24 hours, which
+usually means the timer's GitHub token has expired. For your own copy, set the variable `SITE_URL` to your page's address.
+
 ### Experimental lean labels and votes
 
 `lean.py` asks Claude whether each outlet's main headline in India and Business stories makes the central
@@ -61,6 +65,13 @@ everything. It calls Claude through OpenRouter (secret `OPENROUTER_API_KEY`) or 
 **Label new headlines** ticked, or on every update if you set the variable `LEAN_AUTO` to `true`. Labels
 already made keep showing in later updates. `LEAN_MODEL` picks the model (default Claude Opus 5.5) and
 `LEAN_MAX` caps how many headlines one run labels.
+
+Labels cost money, and the Actions cache that holds `data/` can be lost. So after a labelling run, the workflow
+saves a private copy of `data/lean.jsonl` in the site's D1 database (`labels_backup.py save`, served by
+`functions/api/admin/labels.js`), and brings it back when the cache returns without it. The copy isn't kept in
+git, because the repository is public. The workflow proves who it is with GitHub's OIDC token, so this needs no
+extra secret, only the `DB` binding below. If you run your own copy, change `SOURCE` in that function to your
+repository's name and id. `python labels_backup.py restore` also works from your computer with `ADMIN_TOKEN`.
 
 Readers can say whether a label is right. Votes go to `functions/api/vote.js`, a Cloudflare Pages Function,
 and are stored in a D1 database. To turn voting on, in the Pages project's settings add a D1 binding named
@@ -76,7 +87,9 @@ a person reads each against the rules and, if it is wrong, records the fix with 
 `/api` describes a small, read-only API for non-commercial use: `GET /api/v1/stories`, `/api/v1/stories/{id}` and
 `/api/v1/outlets`, from the current snapshot only, each outlet's main headline only, at most 50 stories a call.
 Keys are approved by hand and limited per hour (`functions/api/v1/`, `lib/api.js`). Issue and withdraw them with
-`python api_keys.py add|list|revoke`, which uses the `REVIEW_TOKEN` secret. To discourage bulk copying, the label
+`python api_keys.py add|list|revoke`, which uses the `ADMIN_TOKEN` secret: add it to the Pages project, and the same
+value to your `.env`, so that someone who only reviews votes with `REVIEW_TOKEN` can't issue keys. Until `ADMIN_TOKEN`
+is set, both sides use `REVIEW_TOKEN` instead. To discourage bulk copying, the label
 and API data sit under `/private/`, which the public gets a 404 for, and `robots.txt` asks AI-training crawlers to
 stay off the site and every crawler to stay out of `/api/`.
 
