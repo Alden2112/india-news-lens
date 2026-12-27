@@ -70,7 +70,7 @@ def topic(rows):
 def is_article(url):
     """False for video, podcast, live-blog, photo-gallery and web-story links, judged by the parts of the address."""
     parts = urlsplit(url).path.lower().split("/")
-    return not (NOT_ARTICLE & set(parts) or LIVE_SLUG.search(parts[-1]))
+    return not (NOT_ARTICLE & set(parts) or any(LIVE_SLUG.search(p) for p in parts))
 
 
 def main_first(heads, cap=MAX_HEADS):

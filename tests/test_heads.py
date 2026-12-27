@@ -17,6 +17,7 @@ def test_videos_live_blogs_galleries_and_web_stories_are_not_articles():
                 "https://timesofindia.indiatimes.com/india/x/liveblog/136812236.cms",
                 "https://www.hindustantimes.com/india-news/sanjay-nishad-protest-live-updates-lucknow-101797486047817.html",
                 "https://www.news18.com/india/asansol-mine-blast-live-updates-december-16-2026-liveblog-ws-l-10469032.html",
+                "https://www.thehindu.com/news/national/parliament-winter-session-live-updates/article71857777.ece",
                 "https://www.news18.com/photogallery/india/delhi-katra-expressway-ws-l-10471013.html",
                 "https://news.abplive.com/photo-gallery/entertainment/x-1880587",
                 "https://www.indiatoday.in/web-stories/x", "https://example.in/webstories/x", "https://example.in/live/x",
