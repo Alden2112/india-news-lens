@@ -139,3 +139,17 @@ def test_the_rules_say_elections_and_party_news_are_neutral():
     assert "A party is not the government" in lean.SYSTEM and "Lieutenant Governors" in lean.SYSTEM
     assert "If torn between neutral and a side, choose `neutral`" in lean.SYSTEM
     assert "double quotation marks" in lean.SYSTEM
+
+
+def test_openrouter_can_be_asked_with_another_model_and_wording():
+    sent = {}
+
+    def post(url, **kw):
+        sent.update(kw["json"])
+        body = {"usage": {}, "choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"labels": [
+            {"n": 1, "label": "neutral", "voice": "none", "why": "Plain report; no words judge the government"}]})}}]}
+        return SimpleNamespace(raise_for_status=lambda: None, json=lambda: body)
+
+    got, model, _ = lean.ask_openrouter(["Rain in Delhi"], "key", post, model="anthropic/claude-haiku-5.5", system="other rules")
+    assert sent["model"] == model == "anthropic/claude-haiku-5.5" and sent["messages"][0]["content"] == "other rules"
+    assert got[0]["label"] == "neutral"

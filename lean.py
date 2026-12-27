@@ -88,12 +88,15 @@ def parse(text, titles):
             if 1 <= x["n"] <= len(titles) and x["label"] in LABELS and x["voice"] in VOICES}
 
 
-def ask_openrouter(titles, key, post=requests.post):
-    """Label one batch through OpenRouter. Same return shape as ask(); usage includes the cost in dollars."""
+def ask_openrouter(titles, key, post=requests.post, model=None, system=None):
+    """Label one batch through OpenRouter. Same return shape as ask(); usage includes the cost in dollars.
+
+    model and system default to the site's; validate_lean.py changes them to test another model or wording."""
+    model, system = model or MODEL, system or SYSTEM
     resp = post(OPENROUTER, timeout=180, headers={"Authorization": f"Bearer {key}", "X-Title": "India News Lens",
                                                   "HTTP-Referer": "https://newslens.aldenv.online/"},
-                json={"model": MODEL, "max_tokens": 8000, "reasoning": {"effort": EFFORT},
-                      "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": numbered(titles)}],
+                json={"model": model, "max_tokens": 8000, "reasoning": {"effort": EFFORT},
+                      "messages": [{"role": "system", "content": system}, {"role": "user", "content": numbered(titles)}],
                       "response_format": {"type": "json_schema", "json_schema": {"name": "labels", "strict": True, "schema": SCHEMA}},
                       "provider": {"require_parameters": True}, "usage": {"include": True}})
     resp.raise_for_status()
@@ -102,8 +105,8 @@ def ask_openrouter(titles, key, post=requests.post):
     spent = (usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0), usage.get("cost", 0.0))
     if choice.get("finish_reason") != "stop":
         print(f"lean: a batch stopped with {choice.get('finish_reason')}; skipped")
-        return {}, body.get("model", MODEL), spent
-    return parse(choice["message"]["content"], titles), body.get("model", MODEL), spent
+        return {}, body.get("model", model), spent
+    return parse(choice["message"]["content"], titles), body.get("model", model), spent
 
 
 def ask(client, titles):
