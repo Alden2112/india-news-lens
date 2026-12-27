@@ -207,14 +207,24 @@ def page_data(d):
     }
 
 
+def in_api(o):
+    """Outlets whose terms allow only personal use (outlets.json, FEEDS.md) stay on the page, but the API leaves out their headlines."""
+    return o.get("terms", {}).get("status") != "personal-use-only"
+
+
+NOT_IN_API = "Its terms allow personal use only, so the API leaves out its headlines."
+
+
 def api_data(d):
     """What the data API serves: only the current snapshot, and only each outlet's main headline."""
     stories, ids = [], set()
     for s in d["stories"]:
-        heads, missing = [], {"not_found": [], "cannot_tell": [], "unreadable": []}
+        heads, missing = [], {"not_found": [], "cannot_tell": [], "unreadable": [], "not_in_api": []}
         for c in s["cells"]:
             o = c["outlet"]
-            if c["heads"]:
+            if c["heads"] and not in_api(o):
+                missing["not_in_api"].append(o["id"])
+            elif c["heads"]:
                 h = c["heads"][0]
                 item = {"outlet": o["id"], "title": h["title"], "url": h["url"], "published": h["published"]}
                 if h.get("lean"):
@@ -227,11 +237,19 @@ def api_data(d):
         while sid in ids:
             sid = lean.key(sid)[:12]
         ids.add(sid)
-        stories.append({"id": sid, "topic": s["topic"], "headline": s["head"]["title"], "headline_outlet": s["head"]["outlet"],
+        shared = in_api(next(o for o in d["outlets"] if o["id"] == s["head"]["outlet"]))
+        head = s["head"] if shared else heads[0] if heads else {"title": None, "outlet": None}     # else the first headline the API may show
+        stories.append({"id": sid, "topic": s["topic"], "headline": head["title"], "headline_outlet": head["outlet"],
                         "outlets_covering": s["n"], "abroad": s["abroad"], "latest": s["latest"], "lean": s["lean"],
                         "headlines": heads, **missing})
-    return {"updated": d["updated_iso"], "window_hours": d["hours"], "stories": stories,
-            "outlets": [{k: o[k] for k in ("id", "name", "side", "kind", "partial", "down")} for o in d["outlets"]]}
+    outlets = []
+    for o in d["outlets"]:
+        item = {k: o[k] for k in ("id", "name", "side", "kind", "partial", "down")}
+        item["in_api"] = in_api(o)
+        if not item["in_api"]:
+            item["why_not_in_api"] = NOT_IN_API
+        outlets.append(item)
+    return {"updated": d["updated_iso"], "window_hours": d["hours"], "stories": stories, "outlets": outlets}
 
 
 def robots():
