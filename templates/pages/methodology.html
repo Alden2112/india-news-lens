@@ -1,0 +1,49 @@
+{% extends "pages/base.html" %}
+{% block description %}How India News Lens collects headlines, groups them into stories and labels them, and what it can't do.{% endblock %}
+{% block body %}
+<p>How the site collects headlines, groups them into stories and labels them, and where it falls short.</p>
+
+<h2 id="collecting">Collecting headlines</h2>
+<p>Every three hours the site reads the public RSS feeds and news sitemaps of {{ n_outlets }} outlets: {{ n_india }} Indian newspapers, TV channel websites and news websites, and {{ n_abroad }} international outlets. Before reading any address it checks the site's robots.txt, and it skips sites that ask not to be read. It never opens article pages. It keeps each headline, a short summary and the link; the page shows only the headline and the link.</p>
+
+<h2 id="grouping">Grouping stories</h2>
+<p>Headlines from the past {{ hours }} hours are compared by meaning, using a small open-source language model (<code>BAAI/bge-small-en-v1.5</code>) that places headlines with similar meaning close together. Close headlines become one story, and a story is listed when at least {{ min_outlets }} outlets ran it. International headlines join the story of the closest Indian headline. Sport, film and similar sections are left out.</p>
+<p>Grouping makes mistakes: two related stories can be joined, or one story split in two. <a href="{{ forms.mistake }}">Report a wrong grouping</a>.</p>
+
+<h2 id="labels">What the labels mean</h2>
+<p>In India and Business stories, each outlet's main headline gets one label about the central government (the Government of India, led by Prime Minister Narendra Modi and the BJP-led NDA):</p>
+<dl>
+<dt>Favourable</dt><dd>The headline makes the government look good: praise, success, strength, or its own claims passed on without challenge.</dd>
+<dt>Critical</dt><dd>The headline makes the government look bad: failure, blame, harm, suspicion, or critics' attacks passed on.</dd>
+<dt>Neutral</dt><dd>A plain report, both sides given equal weight, or nothing about how the government performed.</dd>
+</dl>
+<p>A label judges only the headline's words, as an ordinary reader who sees nothing else. It doesn't judge whether the headline is true or fair, and "critical" doesn't mean wrong or biased. Each label also has a voice: whether the slant is in the outlet's own wording, comes from someone it quotes, or there is none. The full rules, with hard cases: <a href="{{ repo }}/blob/main/RUBRIC.md">RUBRIC.md</a>.</p>
+
+<h2 id="making">How labels are made</h2>
+<ul>
+<li>Model: {% for m in models %}<code>{{ m }}</code>{% if "/" in m %} (through OpenRouter){% endif %}{{ ", " if not loop.last }}{% endfor %}. Effort setting: <code>{{ effort }}</code>, which sets how much the model reasons before it answers.</li>
+<li>Outlet names are removed first, and each batch of {{ batch }} headlines mixes outlets in random order, so a label can't depend on who wrote the headline.</li>
+<li>Each headline is labelled once and the label is kept. If the rules change, every headline is labelled again.</li>
+<li>Labels are made only when the site's owner starts an update by hand with labelling turned on. Scheduled updates reuse labels already made, and nothing a visitor does sends anything to the model.</li>
+<li>With each label the model gives a short reason, a phrase of about a dozen words naming what in the headline decided it, such as "Plain report of election results". The reason is the model's own account and can be wrong too. When a person has corrected a label, the reason shown is their note.</li>
+</ul>
+
+<h2 id="votes">How votes are reviewed</h2>
+<p>Readers can agree or disagree with a label and suggest another. Votes never change a label by themselves. A person runs <a href="{{ repo }}/blob/main/review_votes.py">review_votes.py</a>, which lists labels with at least 5 votes of which at least 60% disagree, and reads each headline against the rules. If a label is wrong, they record the fix in <a href="{{ repo }}/blob/main/lean_overrides.json">lean_overrides.json</a>, which is public. The page then marks the label as checked by a person, and the fix is listed on <a href="/corrections">Corrections</a>.</p>
+<p>Votes are a reason to look again, not an answer: people on every side tend to see neutral headlines as biased against them, and groups can vote together.</p>
+
+<h2 id="limits">Known limits</h2>
+<ul>
+<li><strong>Headlines only.</strong> Labels see one headline, not the article, its pictures or what is said on air.</li>
+<li><strong>Only some outlets.</strong> We read only outlets that allow automated reading, so some well-known names are missing. For some outlets we see only part of what they publish, and the page says "can't tell" for them.</li>
+<li><strong>A short window.</strong> Feeds list only the last day or two, and the page covers {{ hours }} hours. An outlet shown with no headline may have covered the story earlier, later, or in words we didn't match.</li>
+<li><strong>English only.</strong> We read English-language feeds only, so Hindi and other Indian-language coverage is missing.</li>
+<li><strong>AI labels can be wrong</strong>, and may carry the model's own leanings. See <a href="#accuracy">how they were tested</a>.</li>
+<li><strong>One government.</strong> Labels are only about the central government. Headlines about state governments or other countries are labelled neutral.</li>
+<li><strong>No scores.</strong> Labels are counted per story, never per outlet. A few labels say nothing reliable about an outlet.</li>
+<li><strong>Votes aren't a survey.</strong> The people who vote aren't a representative sample.</li>
+</ul>
+
+<h2 id="accuracy">Accuracy</h2>
+<p>Test results: see <a href="{{ repo }}/blob/main/VALIDATION.md">VALIDATION.md</a>.</p>
+{% endblock %}

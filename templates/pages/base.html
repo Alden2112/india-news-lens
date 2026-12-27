@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title }} · India News Lens</title>
+<meta name="description" content="{% block description %}{% endblock %}">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+{# The look of templates/api.html. No script: the site's CSP allows only the front page's own. tests/test_pages.py checks these colours' contrast. #}
+<style>
+:root{color-scheme:light dark;--bg:#f7f5f0;--ink:#1c1d21;--soft:#545660;--rule:#d9d6cc;--card:#ffffff;--link:#1f4fa3}
+@media (prefers-color-scheme:dark){:root{--bg:#15161a;--ink:#ecebe6;--soft:#b4b5bd;--rule:#3a3c44;--card:#1e1f24;--link:#9cc0ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3","Noto Sans Devanagari",system-ui,sans-serif;overflow-wrap:break-word}
+.wrap{max-width:46rem;margin:auto;padding:0 20px}a{color:var(--link);text-underline-offset:3px}:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;line-height:1.2}h1{font-size:2.1rem;margin:12px 0 8px}h2{font-size:1.35rem;margin:36px 0 8px}
+.soft{color:var(--soft)}code{font:15px/1.5 ui-monospace,Consolas,monospace}ul,ol{padding-left:1.2em}li{margin:6px 0}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--card);padding:8px 12px}
+.top{padding-top:20px}.top a{display:inline-block;padding:10px 0}
+main{padding-bottom:40px}dt{font-weight:700;margin-top:12px}dd{margin:2px 0 0}
+.fixes{list-style:none;padding:0}.fixes li{border-top:1px solid var(--rule);padding:14px 0;margin:0}.fixes h2{font-size:1.15rem;margin:4px 0 6px}.fixes p{margin:4px 0}
+footer{padding-bottom:40px}footer nav{border-top:1px solid var(--rule);padding-top:12px}
+footer ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:0 22px}footer li{margin:0}footer li a{display:inline-block;padding:10px 0}
+[aria-current=page]{font-weight:700;color:var(--ink)}
+@media (forced-colors:active){[aria-current=page]{color:LinkText}}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top"><a href="/"><span aria-hidden="true">←</span> India News Lens</a></header>
+<main id="main" class="wrap">
+<h1>{{ title }}</h1>
+{% block body %}{% endblock %}
+</main>
+<footer class="wrap">
+<nav aria-label="About this site"><ul>
+{% for name, label in pages.items() %}
+<li><a href="/{{ name }}"{% if name == page %} aria-current="page"{% endif %}>{{ label }}</a></li>
+{% endfor %}
+<li><a href="/api">Data API</a></li>
+<li><a href="{{ repo }}">Code</a></li>
+</ul></nav>
+<p class="soft">Headlines belong to their publishers and link to the original.</p>
+</footer>
+</body></html>

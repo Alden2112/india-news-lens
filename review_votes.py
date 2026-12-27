@@ -34,7 +34,13 @@ def fix(key, label, voice, why):
     if label not in LABELS or voice not in VOICES:
         sys.exit(f"label must be one of {LABELS}, voice one of {VOICES}")
     overrides = json.loads(OVERRIDES.read_text(encoding="utf-8")) if OVERRIDES.exists() else {}
-    overrides[key] = {"label": label, "voice": voice, "note": why, "date": date.today().isoformat()}
+    # Kept so /corrections can list the fix with its headline after the headline has left the page and the label store.
+    page = ROOT / "public" / "private" / "lean.json"
+    seen = json.loads(page.read_text(encoding="utf-8")).get(key, {}) if page.exists() else {}
+    made = load().get(key, {})
+    was = overrides[key]["label"] if key in overrides else made.get("label")
+    found = {"title": seen.get("title") or made.get("title"), "outlet": seen.get("outlet"), "was": was}
+    overrides[key] = {"label": label, "voice": voice, "note": why, "date": date.today().isoformat()} | {k: v for k, v in found.items() if v}
     OVERRIDES.write_text(json.dumps(overrides, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"Saved. Commit lean_overrides.json and the next update shows this label as checked by a person.")
 

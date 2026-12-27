@@ -49,7 +49,9 @@ The settings it needs are listed at the top of that file:
 - **GitHub Pages:** set **Settings > Pages > Source** to **GitHub Actions**, then add the variable `PUBLISH_SITE` = `true`.
 - **Cloudflare Pages, for your own domain:** add the two Cloudflare secrets, then the variables `PUBLISH_SITE` = `true` and
   `HOST` = `cloudflare`. If you run your own copy,
-change `REPO_URL` and `CONTACT` at the top of `build_site.py` so mistakes are reported to you.
+change `REPO_URL` and `CONTACT` at the top of `build_site.py` so mistakes are reported to you, and set `OPERATOR` and
+`CONTACT_EMAIL` for the About, Contact and Privacy pages (`templates/pages/`, built to `/about`, `/methodology`,
+`/corrections`, `/privacy`, `/terms` and `/contact`).
 
 ### Experimental lean labels and votes
 

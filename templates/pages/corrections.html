@@ -1,0 +1,20 @@
+{% extends "pages/base.html" %}
+{% block description %}Labels a person found wrong and corrected, newest first.{% endblock %}
+{# Built from lean_overrides.json by corrections() in build_site.py. #}
+{% block body %}
+<p>When readers dispute a label and a person reading it against <a href="{{ repo }}/blob/main/RUBRIC.md">the rules</a> finds it wrong, the fix is recorded and listed here, newest first. <a href="/methodology#votes">How votes are reviewed</a></p>
+{% if corrections %}
+<ol class="fixes">
+{% for c in corrections %}
+<li>
+<p class="soft">{% if c.date %}<time datetime="{{ c.date }}">{{ c.day }}</time>{% else %}Date not recorded{% endif %}{% if c.outlet %} · {{ c.outlet }}{% endif %}</p>
+<h2>{% if c.headline %}“{{ c.headline }}”{% else %}Headline not recorded{% endif %}</h2>
+<p>{% if c.was and c.was != c.label %}Label changed from <strong>{{ c.was }}</strong> to <strong>{{ c.label }}</strong>.{% elif c.was %}Label kept as <strong>{{ c.label }}</strong> after review.{% else %}Label now <strong>{{ c.label }}</strong>.{% endif %}</p>
+{% if c.note %}<p>Reviewer's note: {{ c.note }}</p>{% endif %}
+</li>
+{% endfor %}
+</ol>
+{% else %}
+<p><strong>No corrections yet.</strong> If you think a label is wrong, say so with the buttons under it on the <a href="/">front page</a>, or <a href="{{ forms.mistake }}">report it</a>. Labels that many readers dispute are read again by a person.</p>
+{% endif %}
+{% endblock %}
