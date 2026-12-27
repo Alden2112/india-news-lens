@@ -35,8 +35,36 @@ SUMMARY_WORDS = 60  # same cap for every outlet, so none is judged on more text 
 MAX_CHILD_SITEMAPS = 12
 
 
+# Each character as the byte it stood for when UTF-8 was read as Windows-1252 or Latin-1 by mistake ("â€™" for "’").
+_BYTE = {chr(b): b for b in range(256)} | {bytes([b]).decode("cp1252"): b for b in range(0x80, 0xA0) if b not in (0x81, 0x8D, 0x8F, 0x90, 0x9D)}
+_IN = lambda lo, hi: "[" + "".join(re.escape(c) for c, b in _BYTE.items() if lo <= b <= hi) + "]"
+MOJIBAKE = re.compile(f"{_IN(0xC2, 0xDF)}{_IN(0x80, 0xBF)}|{_IN(0xE0, 0xEF)}{_IN(0x80, 0xBF)}{{2}}|{_IN(0xF0, 0xF4)}{_IN(0x80, 0xBF)}{{3}}")
+ECHO = re.compile(r"([^\x00-\x7f])([\x80-\xbf]{1,3})")     # "‘\x80\x98": a character followed by the rest of its own UTF-8 bytes
+C1_PUNCTUATION = {0x85, 0x91, 0x92, 0x93, 0x94, 0x96, 0x97}  # a lone C1 byte from Windows-1252: … ‘ ’ “ ” – —
+APOSTROPHE = re.compile(r"(?<=[^\W\d_])\ufffd+(?=(?i:s|t|re|ll|ve|d|m)\b)")
+
+
+def _undo(m):
+    try:
+        return bytes(_BYTE[c] for c in m[0]).decode("utf-8")
+    except UnicodeDecodeError:
+        return m[0]
+
+
+def _echo(m):
+    tail = m[1].encode("utf-8")[1:].decode("latin-1")
+    return m[1] + m[2][len(tail):] if tail and m[2].startswith(tail) and re.search("[\x80-\x9f]", tail) else m[0]
+
+
+def repair(text):
+    """Fix characters a feed broke: double-encoded UTF-8, stray C1 control characters and U+FFFD replacement marks."""
+    text = ECHO.sub(_echo, MOJIBAKE.sub(_undo, text))
+    text = re.sub("[\x80-\x9f]", lambda m: bytes([ord(m[0])]).decode("cp1252") if ord(m[0]) in C1_PUNCTUATION else "", text)
+    return APOSTROPHE.sub("'", text).replace("\ufffd", "")     # "Goyal\ufffds" is "Goyal's"; anywhere else the mark is dropped
+
+
 def clean(html, words=SUMMARY_WORDS):
-    text = BeautifulSoup(html or "", "html.parser").get_text(" ")
+    text = repair(BeautifulSoup(html or "", "html.parser").get_text(" "))
     parts = re.sub(r"\s+", " ", text).strip().split(" ")
     return " ".join(parts[:words]) + ("…" if len(parts) > words else "")
 
