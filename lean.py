@@ -42,9 +42,10 @@ SYSTEM = (ROOT / "RUBRIC.md").read_text(encoding="utf-8") + f"""
 
 Every item is about the same government: {GOVERNMENT}.
 You get numbered headlines. Label each one with the rules above, and give its voice. Return every number exactly once.
-For each, also give `why`: one short phrase, at most 12 words, naming what in the headline decides the label,
-for example "Quotes Amit Shah praising the security record" or "Plain report of election results". Use only
-the headline's own words and facts; never name or guess the outlet.
+For each, also give `why`: one short phrase, at most 16 words. Quote, in double quotation marks, the headline's
+exact words that decided the label, and say what they do, for example `Quotes Shah: "ending Naxalism", a claimed
+government success` or `"setback for AAP": party news, not the government's record`. When no words judge the
+government, say so, for example `Plain report; no words judge the government`. Never name or guess the outlet.
 """
 CODEBOOK = hashlib.sha1(SYSTEM.encode()).hexdigest()[:10]     # changes whenever the rules change, so old labels are redone
 
@@ -68,10 +69,17 @@ def numbered(titles):
     return "Headlines:\n" + "\n".join(f"{i}. {t}" for i, t in enumerate(titles, 1))
 
 
-def short(why, words=14):
-    """The model's reason, trimmed so a long answer can't fill the page."""
+def short(why, words=16):
+    """The model's reason, trimmed so a long answer can't fill the page. A quotation cut short is closed again."""
     parts = " ".join(str(why or "").split()).split(" ")
-    return " ".join(parts[:words]).rstrip(".,;:") + ("…" if len(parts) > words else "")
+    text = " ".join(parts[:words]).rstrip(".,;:")
+    if len(parts) <= words:
+        return text
+    if text.count('"') % 2:
+        return text + '…"'
+    if text.count("\u201c") > text.count("\u201d"):
+        return text + "…\u201d"
+    return text + "…"
 
 
 def parse(text, titles):
@@ -80,12 +88,15 @@ def parse(text, titles):
             if 1 <= x["n"] <= len(titles) and x["label"] in LABELS and x["voice"] in VOICES}
 
 
-def ask_openrouter(titles, key, post=requests.post):
-    """Label one batch through OpenRouter. Same return shape as ask(); usage includes the cost in dollars."""
+def ask_openrouter(titles, key, post=requests.post, model=None, system=None):
+    """Label one batch through OpenRouter. Same return shape as ask(); usage includes the cost in dollars.
+
+    model and system default to the site's; validate_lean.py changes them to test another model or wording."""
+    model, system = model or MODEL, system or SYSTEM
     resp = post(OPENROUTER, timeout=180, headers={"Authorization": f"Bearer {key}", "X-Title": "India News Lens",
                                                   "HTTP-Referer": "https://newslens.aldenv.online/"},
-                json={"model": MODEL, "max_tokens": 8000, "reasoning": {"effort": EFFORT},
-                      "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": numbered(titles)}],
+                json={"model": model, "max_tokens": 8000, "reasoning": {"effort": EFFORT},
+                      "messages": [{"role": "system", "content": system}, {"role": "user", "content": numbered(titles)}],
                       "response_format": {"type": "json_schema", "json_schema": {"name": "labels", "strict": True, "schema": SCHEMA}},
                       "provider": {"require_parameters": True}, "usage": {"include": True}})
     resp.raise_for_status()
@@ -94,8 +105,8 @@ def ask_openrouter(titles, key, post=requests.post):
     spent = (usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0), usage.get("cost", 0.0))
     if choice.get("finish_reason") != "stop":
         print(f"lean: a batch stopped with {choice.get('finish_reason')}; skipped")
-        return {}, body.get("model", MODEL), spent
-    return parse(choice["message"]["content"], titles), body.get("model", MODEL), spent
+        return {}, body.get("model", model), spent
+    return parse(choice["message"]["content"], titles), body.get("model", model), spent
 
 
 def ask(client, titles):

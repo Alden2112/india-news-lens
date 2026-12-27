@@ -31,8 +31,12 @@
   --bg:#f4f2ec;--card:#ffffff;--card2:#f8f7f3;--ink:#1b1c1e;--soft:#555a60;--rule:#e0dcd2;--ctl:#6f747b;
   --focus:#6b2fb3;--hl:#ffe17a;--hl2:#fff1c2;--press:#1b1c1e;--press-ink:#ffffff;
   --warn-bg:#fff0d4;--warn-ink:#4d3200;--warn-line:#9a6400;
-  /* lean bar: dataviz palette slots 1 and 2 with the gray midpoint, validated on --card */
-  --fav:#257de0;--crit:#f47230;--neu:#c2c2c2;
+  /* lean bar: teal (favourable) and violet (critical) with a grey midpoint. Not saffron, green, red or blue: no Indian party
+     or religious colour, and no good/bad traffic light. dataviz validate_palette.js on the pair, 27 Dec 2026:
+     light on #ffffff: band, chroma PASS; CVD worst dE 19.6 (deutan); normal-vision dE 26.0; contrast teal 4.32, violet 5.61 PASS.
+     dark on #1a1d21: band, chroma PASS; CVD worst dE 12.7 (deutan); normal-vision dE 20.6; contrast teal 5.64, violet 5.68 PASS.
+     With the grey added (--pairs all) both hues stay clear of it; the grey itself is under 3:1 by design, so counts are always written out. */
+  --fav:#00897b;--crit:#6a4ce2;--neu:#c2c2c2;
   --serif:"Source Serif 4","Noto Serif Devanagari","Noto Sans Devanagari",Georgia,"Times New Roman",serif;
   --sans:"Source Sans 3","Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
@@ -40,7 +44,7 @@
   --bg:#111316;--card:#1a1d21;--card2:#20242a;--ink:#ecebe6;--soft:#a9aeb6;--rule:#30353c;--ctl:#858b94;
   --focus:#c6a6ff;--hl:#5e4a00;--hl2:#3a3214;--press:#ecebe6;--press-ink:#111316;
   --warn-bg:#3a2a06;--warn-ink:#ffe2a8;--warn-line:#d89a2b;
-  --fav:#338ced;--crit:#e76624;--neu:#474747;
+  --fav:#26a69a;--crit:#9887ef;--neu:#474747;
 }}
 *,*::before,*::after{box-sizing:border-box}
 *{min-width:0}
@@ -225,6 +229,10 @@ input::placeholder{color:var(--soft);opacity:1}
 .lean{font-size:15px;line-height:1.4}
 .lean-what{display:flex;flex-wrap:wrap;gap:3px 7px;align-items:center}
 .lean-d{color:var(--soft)}.lean-why{color:var(--soft);font-style:italic;margin-top:2px}
+.lean-none{font-size:15px;line-height:1.4;color:var(--soft)}
+/* the reader's "Show experimental labels" switch: off hides every label, bar, vote button and label filter */
+.nolabels .lean,.nolabels .lean-none,.nolabels .r-lean,.nolabels .lm,.nolabels .leanbox,.nolabels .key-lean,.nolabels #f-tilt{display:none!important}
+@media (min-width:1061px){.nolabels .row{grid-template-columns:150px minmax(0,1fr)}}
 .vote,.should{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:6px}
 .vote .btn,.should .btn{padding:0 14px;font-size:15px}
 .vote-msg{margin-top:4px;font-weight:600}
@@ -343,6 +351,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-underline-o
         <div class="grp" role="group" aria-label="Topic" id="topics"></div>
         <div class="grp" role="group" aria-label="More filters">
           <button type="button" class="btn" id="f-far" aria-pressed="false">Also covered abroad</button>
+          <button type="button" class="btn" id="f-labels" aria-pressed="true">Show experimental labels</button>
           <button type="button" class="btn" id="f-tilt" aria-pressed="false">Has a favourable or critical label</button>
           <button type="button" class="btn" id="f-hl" aria-pressed="true">Highlight distinctive words</button>
         </div>
@@ -371,9 +380,9 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-underline-o
               <li id="key-down"><i class="down" aria-hidden="true"></i> Couldn’t be read this time</li>
             </ul>
           </div>
-          <div>
+          <div class="key-lean">
             <h3><span class="xp">Experimental</span> Lean labels</h3>
-            <p>In India and Business stories, an AI model labels each Indian outlet’s main headline. The bar counts those labels for one story. It never rates an outlet.</p>
+            <p>In India and Business stories, an AI model labels each outlet’s main headline, Indian and international. The bar counts those labels for one story. It never rates an outlet.</p>
             <ul>
               <li><span class="sw favourable" aria-hidden="true"></span> Favourable: makes the central government look good</li>
               <li><span class="sw neutral" aria-hidden="true"></span> Neutral</li>
@@ -405,7 +414,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-underline-o
         <div><h3>Where the headlines come from</h3><p id="how-src"></p></div>
         <div><h3>How stories are grouped</h3><p>A program groups headlines with similar meaning. It sometimes splits one story in two, or joins two that are only related. Sport, film and horoscopes are left out. Stories are listed by how many outlets covered them.</p></div>
         <div><h3>How words are highlighted</h3><p>For each story we compare every outlet’s main headline with the others. We ignore small words like “the”, “to” and “after”, and treat simple forms of a word as the same (“return”, “returns”, “returning”). A word is highlighted when only that outlet used it, or only a few did: about one in six of the outlets covering the story. This is done in your browser. It shows word choice, not whether a headline is fair or true.</p></div>
-        <div id="how-lean"><h3>Experimental lean labels</h3><p>Claude, an AI model made by Anthropic, reads each Indian outlet’s main headline in India and Business stories, with the outlet’s name removed, and follows <a id="rubric" href="#">published rules</a>: does the headline alone make the central government look good (favourable), bad (critical) or neither (neutral)? It judges wording, not whether a story is true, and gives a short reason for each label; that reason is the model’s own account and can be wrong too. We are still testing the labels. Labels are counted per story, never per outlet.</p></div>
+        <div id="how-lean"><h3>Experimental lean labels</h3><p>Claude, an AI model made by Anthropic, reads each outlet’s main headline in India and Business stories, Indian and international, with the outlet’s name removed, and follows <a id="rubric" href="#">published rules</a>: does the headline alone make the central government look good (favourable), bad (critical) or neither (neutral)? It judges wording, not whether a story is true, and gives a short reason for each label; that reason is the model’s own account and can be wrong too. We are still testing the labels. Labels are counted per story, never per outlet.</p></div>
         <div><h3>Your votes</h3><p>Voting needs no account and sets no cookies. To stop repeat voting we keep a scrambled code made from your connection, never the address itself; the code changes every day and is erased after two days. Your browser remembers which labels you voted on, on your device only. We read disputed labels by hand and correct them. Votes never change a label automatically.</p></div>
         <div><h3>What “no headline found” means</h3><p id="how-none"></p></div>
         <div><h3>No scores, no rankings</h3><p>We don’t score or rank outlets. Different wording is not proof of bias, and the same outlet can word stories in many ways.</p></div>
@@ -463,6 +472,8 @@ const KSHORT = {paper: "Papers", tv: "TV", web: "Web", abroad: "Abroad"};
 const LEANS = ["favourable", "neutral", "critical"];
 const LWORD = {favourable: "Favourable", neutral: "Neutral", critical: "Critical"};
 const LDESC = {favourable: "makes the central government look good", neutral: "neither good nor bad for the central government", critical: "makes the central government look bad"};
+const LT = D.lean_topics || [];     // topics whose main headlines get a label; the rest are never labelled
+const unlabelled = () => h("p", {class: "lean-none"}, "Not labelled yet");
 const nUp = D.n_up, nAll = OUT.length;
 const plural = (n, one, many) => n === 1 ? one : (many || one + "s");
 const list = names => names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
@@ -549,9 +560,13 @@ function wrongLink(s) {
 /* ---------- lean label + vote ---------- */
 let voted = new Set();
 try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("lean:")) voted.add(k.slice(5)); } } catch (e) {}
+/* "Show experimental labels": the site's default until the reader chooses, then their choice, kept on this device */
+let labelsOn = D.labels_default !== false;
+try { const v = localStorage.getItem("show-labels"); if (v === "1" || v === "0") labelsOn = v === "1"; } catch (e) {}
+document.body.classList.toggle("nolabels", !labelsOn);
 
 function leanTag(L, oname) {
-  const how = L.voice === "quoted" ? ", through someone it quotes" : L.voice === "outlet" ? ", in the outlet’s own words" : "";
+  const how = L.voice === "quoted" ? ", through someone it quotes" : L.voice === "outlet" ? ", in the headline’s own wording (not a quote)" : "";
   const box = h("div", {class: "lean", "data-h": L.key, "data-l": L.label, "data-v": L.voice},
     h("p", {class: "lean-what"}, h("span", {class: "xp"}, "Experimental"), h("span", {class: "sw " + L.label, "aria-hidden": "true"}),
       h("b", null, LWORD[L.label]), h("span", {class: "lean-d"}, "— " + LDESC[L.label] + how + (L.checked ? ". Checked by a person" : ""))),
@@ -628,12 +643,12 @@ function strip(s) {
     (down ? " " + down + " couldn’t be read this time." : ""));
   return wrap;
 }
-function leanMini(L) {
+function leanMini(L, m) {
   const tot = L.favourable + L.neutral + L.critical;
   const bar = h("span", {class: "lm-bar", "aria-hidden": "true"});
   for (const k of LEANS) if (L[k]) { const seg = h("span", {class: k}); seg.style.flexGrow = L[k]; bar.append(seg); }
   return h("div", {class: "lm"},
-    h("p", {class: "lm-t"}, h("span", {class: "xp"}, "Experimental"), " lean of " + tot + " " + plural(tot, "headline")),
+    h("p", {class: "lm-t"}, h("span", {class: "xp"}, "Experimental"), " AI labelled " + tot + " of " + m + " main " + plural(m, "headline")),
     bar,
     h("p", {class: "lm-n"}, LEANS.map((k, i) => [i ? " · " : "", h("b", null, String(L[k])), " " + k])));
 }
@@ -674,7 +689,7 @@ function leanBox(s, apply) {
   box.append(
     h("p", {class: "lb-t"}, h("span", {class: "xp"}, "Experimental"), h("b", null, "Lean labels for this story")),
     bar, tip, row,
-    h("p", {class: "lb-note"}, "An AI model labelled " + tot + " Indian " + plural(tot, "headline") + " here. It can be wrong. Choose a count to see only those headlines, and tell us under each one whether its label is right. ",
+    h("p", {class: "lb-note"}, "AI labelled " + tot + " of " + s.cover + " main " + plural(s.cover, "headline") + " here. It can be wrong. Choose a count to see only those headlines, and tell us under each one whether its label is right. ",
       h("a", {href: "#how-lean"}, "How labels are made")));
   box._set = k => {
     box._f = k;
@@ -746,7 +761,7 @@ function makeSpot(host, s0, picker) {
       h("p", {class: "who"}, o.name, h("span", {class: "kind"}, " · " + KONE[o.kind])),
       h("p", {class: "spot-hl"}, outLink(h0.url, marked(h0.title, A.toks.get(x), t => other.has(t.stem) ? 0 : 1))),
       h0.published ? h("p", {class: "soft"}, clock(h0.published)) : null,
-      h0.lean ? leanTag(h0.lean, o.name) : null);
+      h0.lean ? leanTag(h0.lean, o.name) : LT.includes(s.topic) ? unlabelled() : null);
   }
   function render() {
     sa.value = a; sb.value = b;
@@ -835,7 +850,7 @@ function card(s, i) {
     h("div", {id: did},
       h("p", {class: "cov-n", "aria-hidden": "true"}, h("b", null, String(s.cover)), " of " + nUp + " outlets"),
       strip(s),
-      s.lean ? leanMini(s.lean) : null));
+      s.lean ? leanMini(s.lean, s.cover) : null));
   const panel = h("div", {class: "panel", id: pid, hidden: true});
   const el = h("article", {class: "story", id: s.id, "aria-labelledby": s.id + "-h"}, head, panel);
   btn.id = s.id + "-h";
@@ -853,7 +868,8 @@ function toggle(s, open) {
 }
 function buildPanel(s) {
   const A = analyse(s), P = s.el.panel;
-  if (!s.cells.some(c => c.heads.length && c.heads[0].lean)) P.classList.add("nolean");
+  const leanOn = LT.includes(s.topic);
+  if (!leanOn && !s.cells.some(c => c.heads.length && c.heads[0].lean)) P.classList.add("nolean");
   const vAll = h("button", {type: "button", class: "btn", "aria-pressed": "true"}, "All headlines");
   const vSpot = h("button", {type: "button", class: "btn", "aria-pressed": "false"}, "Spot the difference");
   const allView = h("div"), spotView = h("div", {hidden: true});
@@ -885,7 +901,7 @@ function buildPanel(s) {
     for (const g of groups) { g.sec.hidden = !!k && !g.rows.some(r => !r.hidden); for (const x of g.none) x.hidden = !!k; }
     fstat.textContent = k ? "Showing " + n + " " + plural(n, "headline") + " labelled " + k + "." : "Showing all " + A.N + " headlines.";
   };
-  if (s.lean) { lb = leanBox(s, apply); allView.append(lb); }
+  if (s.lean) { lb = leanBox(s, apply); allView.append(lb); s.unfilter = () => { if (lb._f) apply(null); }; }
   allView.append(fstat);
 
   for (const k of KINDS) {
@@ -904,7 +920,7 @@ function buildPanel(s) {
         const r = h("li", {class: "row", "data-l": L ? L.label : ""},
           h("p", {class: "r-who"}, o.name),
           h("div", {class: "r-hl"}, outLink(h0.url, marked(h0.title, A.toks.get(c.outlet), A.level)), more),
-          L ? h("div", {class: "r-lean"}, leanTag(L, o.name)) : null);
+          L ? h("div", {class: "r-lean"}, leanTag(L, o.name)) : leanOn ? h("div", {class: "r-lean"}, unlabelled()) : null);
         rows.push(r); g.rows.push(r); ul.append(r);
       }
       sec.append(ul);
@@ -961,6 +977,17 @@ const flip = (id, fn) => $(id).addEventListener("click", e => { const on = e.cur
 flip("f-far", on => { far = on; show(); });
 flip("f-tilt", on => { tilt = on; show(); });
 flip("f-hl", on => document.body.classList.toggle("hlon", on));
+const setLabels = on => {
+  labelsOn = on;
+  $("f-labels").setAttribute("aria-pressed", String(on));
+  document.body.classList.toggle("nolabels", !on);
+  if (on) return;
+  for (const s of D.stories) if (s.unfilter) s.unfilter();      // hidden labels must not keep headlines filtered out
+  if (tilt) { tilt = false; $("f-tilt").setAttribute("aria-pressed", "false"); show(); }
+};
+$("f-labels").addEventListener("click", () => { setLabels(!labelsOn); try { localStorage.setItem("show-labels", labelsOn ? "1" : "0"); } catch (e) {} });
+if (!D.stories.some(s => s.lean)) $("f-labels").hidden = true;
+setLabels(labelsOn);
 $("find").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(show, 200); });
 show();
 

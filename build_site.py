@@ -27,6 +27,7 @@ REPO_URL = "https://github.com/Alden2112/india-news-lens"
 CONTACT = REPO_URL + "/issues/new"     # where readers report mistakes
 SHOW_OWNERS = False                    # set to True once a person has checked ownership.json against its sources
 SHOW_LEAN = True                       # experimental lean labels and the agree/disagree buttons
+LABELS_DEFAULT = True                  # readers see the labels until they switch them off; False hides them until switched on
 
 OPERATOR = None                        # who runs the site, named on /about once set; until then it says "an individual"
 CONTACT_EMAIL = None                   # shown on /contact and /privacy once set; until then, people write through GitHub issue forms
@@ -238,6 +239,7 @@ def page_data(d):
     return {
         "updated": d["updated"], "updated_iso": d["updated_iso"], "hours": d["hours"], "n_read": d["n_read"],
         "n_up": d["n_up"], "down": d["down"], "topics": d["topics"], "repo": d["repo"], "contact": d["contact"],
+        "labels_default": LABELS_DEFAULT, "lean_topics": list(lean.TOPICS) if d.get("show_lean") else [],
         "outlets": [{k: o[k] for k in ("id", "name", "side", "kind", "partial", "down")} for o in d["outlets"]],
         "stories": [{"id": s["id"], "topic": s["topic"], "headline": s["head"]["title"], "by": s["by"], "n": s["n"], "abroad": s["abroad"],
                      "latest": s["latest"], "lean": s["lean"],
@@ -299,7 +301,8 @@ def robots():
 PAGES = {"about": "About", "methodology": "Methodology", "corrections": "Corrections", "privacy": "Privacy", "terms": "Terms", "contact": "Contact"}
 # What the front page keeps in the browser's localStorage, by key prefix, as /privacy describes it.
 # tests/test_pages.py fails if templates/compare.html stores anything not listed here.
-DEVICE_STORAGE = {"lean:": "which labels you voted on, so the page doesn't ask you again"}
+DEVICE_STORAGE = {"lean:": "which labels you voted on, so the page doesn't ask you again",
+                  "show-labels": "whether you chose to show or hide the experimental labels"}
 
 
 def long_date(stamp):
