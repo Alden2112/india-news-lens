@@ -56,6 +56,10 @@ SECTIONS = {
           "entertainment-news hollywood auto spiritual religion astro videos brand-wire bl-news",
 }
 TOPIC_OF = {s: topic for topic, names in SECTIONS.items() for s in names.split()}
+MAX_HEADS = 5       # headlines shown per outlet per story
+NOT_ARTICLE = set("video videos videoshow podcast podcasts live liveblog live-blog live-updates photos photo photogallery photo-gallery "
+                  "photostory gallery web-stories webstories web-story visualstories".split())
+LIVE_SLUG = re.compile(r"(?:^|-)(?:live-?updates|liveblog)(?:-|\.|$)")
 INDIA = re.compile(r"\b(Indian?s?|Modi|Delhi|Mumbai|Kashmir|Bengal|Punjab|Assam|Manipur|Kerala|Keralam|Tamil|Gujarat|Hindus?|BJP|Adani|Gandhi)\b")
 
 
@@ -70,6 +74,18 @@ def topic(rows):
     if votes:
         return votes.most_common(1)[0][0]
     return "India" if any(INDIA.search(r["title"]) for r in rows) else "World"
+
+
+def is_article(url):
+    """False for video, podcast, live-blog, photo-gallery and web-story links, judged by the parts of the address."""
+    parts = urlsplit(url).path.lower().split("/")
+    return not (NOT_ARTICLE & set(parts) or any(LIVE_SLUG.search(p) for p in parts))
+
+
+def main_first(heads, cap=MAX_HEADS):
+    """One outlet's headlines, most typical first, but led by its most typical article rather than a video or live blog."""
+    lead = next((r for r in heads if is_article(r["url"])), heads[0] if heads else None)
+    return [lead] + [r for r in heads if r is not lead][:cap - 1] if lead else []
 
 
 def unit(v):
@@ -162,7 +178,7 @@ def build():
         cells = []
         for oid, o in outlets.items():
             mine = list({rows[i]["title"].lower(): rows[i] for i in order if rows[i]["outlet"] == oid}.values())
-            cells.append({"outlet": o, "heads": mine})
+            cells.append({"outlet": o, "heads": main_first(mine)})
         stories.append({"topic": subject, "head": rows[order[0]], "by": outlets[rows[order[0]]["outlet"]]["name"], "cells": cells,
                         "n": len(seen), "abroad": len(seen & foreign), "latest": max(r["published"] for r in members)})
     stories.sort(key=lambda s: (s["n"], s["latest"]), reverse=True)

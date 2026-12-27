@@ -218,6 +218,8 @@ input::placeholder{color:var(--soft);opacity:1}
 .more ul{display:grid;gap:6px;padding:4px 0 4px 12px;border-left:2px solid var(--rule)}
 .more a{font-family:var(--serif);font-size:17px;line-height:1.4}
 .none{font-size:15px;color:var(--soft);margin-top:8px}
+.wrong{font-size:15px;color:var(--soft);margin-top:18px}
+.wrong a{color:var(--ink);display:inline-block;padding:4px 0;text-underline-offset:3px}
 
 /* lean tag + vote */
 .lean{font-size:15px;line-height:1.4}
@@ -535,6 +537,14 @@ function analyse(s) {
 
 const ext = () => [h("span", {class: "ext", "aria-hidden": "true"}, "\u00a0↗"), h("span", {class: "sr"}, " (opens in a new tab)")];
 const outLink = (url, content) => h("a", {class: "hl", href: url, target: "_blank", rel: "noopener noreferrer"}, content, ext());
+/* a prefilled GitHub issue for a story that mixes two stories, or holds only part of one */
+function wrongLink(s) {
+  if (!D.repo) return null;
+  const body = "Story headline: " + s.headline + "\nTopic: " + s.topic + (s.id ? "\nStory id: " + s.id : "") + "\nPage updated: " + D.updated + " India time" +
+    "\n\nWhat is wrong with this grouping? (For example: which headlines belong to a different story.)\n";
+  const url = D.repo + "/issues/new?title=" + encodeURIComponent("Wrong grouping: " + s.headline) + "&body=" + encodeURIComponent(body);
+  return h("p", {class: "wrong"}, h("a", {href: url, target: "_blank", rel: "noopener noreferrer"}, "Wrong grouping? Tell us on GitHub", ext()), " (needs a free account)");
+}
 
 /* ---------- lean label + vote ---------- */
 let voted = new Set();
@@ -909,7 +919,7 @@ function buildPanel(s) {
     sec.append(...g.none);
     groups.push(g); allView.append(sec);
   }
-  P.append(allView, spotView);
+  P.append(allView, spotView, wrongLink(s) || "");
 }
 
 /* ---------- page ---------- */

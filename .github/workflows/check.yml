@@ -1,0 +1,25 @@
+# A daily alarm: fails, so GitHub emails you, when the live page's headlines are more than 7 hours old or the
+# Cloudflare timer (timer/) has stopped starting "Update the page". See check_fresh.py.
+name: Check the page is fresh
+on:
+  schedule:
+    - cron: "47 3 * * *"      # 9:17 am India time, an hour after the fallback update
+  workflow_dispatch:
+permissions:
+  contents: read      # to check out check_fresh.py
+  actions: read       # to count the update workflow's runs
+jobs:
+  check:
+    if: vars.PUBLISH_SITE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          sparse-checkout: check_fresh.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - run: python3 check_fresh.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SITE_URL: ${{ vars.SITE_URL }}     # leave unset for https://newslens.aldenv.online/

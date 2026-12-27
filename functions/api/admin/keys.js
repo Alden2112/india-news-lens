@@ -1,11 +1,13 @@
 // /api/admin/keys — the site owner issues, lists and withdraws API keys (see api_keys.py).
-// Needs the REVIEW_TOKEN secret as "Authorization: Bearer <token>". A new key is shown once; only its hash is stored.
+// Needs the ADMIN_TOKEN secret (REVIEW_TOKEN when ADMIN_TOKEN isn't set) as "Authorization: Bearer <token>".
+// A new key is shown once; only its hash is stored.
 import { reply, sameSecret } from "../../../lib/votes.js";
 import { ensureApiSchema, newKey, sha256hex } from "../../../lib/api.js";
 
 async function refuse(request, env) {
-  if (!env.DB || !env.REVIEW_TOKEN) return reply({ error: "Not set up." }, 503);
-  if (!(await sameSecret(request.headers.get("Authorization") || "", `Bearer ${env.REVIEW_TOKEN}`))) return reply({ error: "Not allowed." }, 401);
+  const admin = env.ADMIN_TOKEN || env.REVIEW_TOKEN;
+  if (!env.DB || !admin) return reply({ error: "Not set up." }, 503);
+  if (!(await sameSecret(request.headers.get("Authorization") || "", `Bearer ${admin}`))) return reply({ error: "Not allowed." }, 401);
   await ensureApiSchema(env.DB);
   return null;
 }
